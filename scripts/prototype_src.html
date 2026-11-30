@@ -268,7 +268,7 @@ body.has-dl .toast{bottom:128px}
 .pl-set .seg button{padding:7px 2px;font-size:13px;min-width:0}
 .me.fav{color:var(--gold)!important;text-shadow:0 0 1px var(--gold)}
 .me.bm{color:var(--bm)!important;text-shadow:0 0 1px var(--bm)}
-.me.hasnote{position:relative}.me.hasnote::after{content:"";position:absolute;top:-2px;inset-inline-end:-2px;width:7px;height:7px;border-radius:50%;background:var(--lapis,#3B6EA8)}
+.me.hasnote{position:relative}.me.hasnote::before{content:"";position:absolute;top:-2px;inset-inline-end:-2px;width:7px;height:7px;border-radius:50%;background:var(--lapis,#3B6EA8)}
 .bm-chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 10px;border-radius:999px;background:color-mix(in srgb,var(--bm) 14%,transparent);color:var(--bm);font-weight:700}
 .vnote-text{white-space:pre-wrap;border-inline-start:3px solid var(--lapis,#3B6EA8);padding-inline-start:10px;margin:0}
 .bm-pick{display:flex;flex-wrap:wrap;gap:6px}.bm-pick button{border-color:var(--bm);color:var(--bm)}.bm-pick button[aria-pressed="true"]{background:var(--bm);color:#fff}
@@ -406,6 +406,13 @@ footer.note{font-size:12px;color:var(--muted);text-align:center}
 .mline.hl-s::after{left:var(--hs-l,0);right:var(--hs-r,0);background:var(--gold-soft)}
 .mline.hl-p .playing:not(.mask):not(.peek),.mline.hl-s .sel:not(.mask):not(.peek){background:none}
 .me.cut{background:var(--gold);color:#fff}
+/* Siyaq and fasl marks: a red "(" before the first word of a siyaq and a red ")" after the end marker of its last verse; fasls (Baqarah) get "[" and "]" outside them (drawn by CSS, the Quran text is untouched; in RTL the opening paren is on the right) */
+:root{--sq-par:#C62828}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]):not([data-theme="sepia"]){--sq-par:#FF6B6B}}
+:root[data-theme="dark"]{--sq-par:#FF6B6B}
+.mw.sqs::before,.me.sqe::after{color:var(--sq-par);font-family:var(--f-ui);font-weight:700;font-size:.82em;direction:ltr;unicode-bidi:isolate;display:inline-block;pointer-events:none}
+.mw.sqs::before{content:attr(data-pre);margin-inline-end:.12em}
+.me.sqe::after{content:attr(data-post);margin-inline-start:.12em}
 .mfoot{text-align:center;font-size:12px;color:var(--muted);font-family:var(--f-ui);margin-top:4px}
 .mlabel{font-family:var(--f-ui);font-size:12px;font-weight:700;color:var(--lapis);display:flex;align-items:center;gap:6px;margin:4px 0 0}
 .mlabel::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lapis)}
@@ -1265,7 +1272,8 @@ function vtext(sn, ay) {
    opt.only(vk) -> line is shown only if it holds a verse where only() is true
    opt.labels: {vk: label} shown above the line holding that verse's first word
    opt.cut: end markers act as step dividers
-   opt.marks: siyaq status bar beside each line */
+   opt.marks: siyaq status bar beside each line
+   opt.paren: red ( ) around each siyaq and [ ] around each fasl */
 function renderPages(pnums, opt = {}) {
   const st8 = opt.state || (() => "show");
   return pnums.map(pn => {
@@ -1297,12 +1305,18 @@ function renderPages(pnums, opt = {}) {
         if (t === "e" && opt.marks && bmOf(vk)) cls += " bm";
         if (t === "e" && opt.marks && vnoteOf(vk)) cls += " hasnote";
         if (opt.weak && t === "w" && !cls.includes("mask")) { const er = errOf(vk); if (er && errOpen(vk)) cls += " weak"; if (er && er.w[pos[vk]] > 0) cls += " errw"; }
+        let par = "";
+        if (opt.paren) { const [psn, pay] = parseVk(vk), ps = S[psn], pq = siyaqOf(psn, pay), fs = ps.fasls || [];
+          // fasl brackets go outside the siyaq parenthesis, an enclosing fasl outside a nested one.
+          // The marks are drawn left-to-right as seen (the opening mark on the right of the verse looks like ")"), so no bidi mirroring is involved
+          if (t === "w" && pos[vk] === 1 && ps.vp[pay - 1] === pn && firstWordLine(pg, vk) === li) { const o = (pq && pay === pq.s ? ")" : "") + "]".repeat(fs.filter(f => f.s === pay).length); if (o) { cls += " sqs"; par = ` data-pre="${o}"`; } }
+          if (t === "e") { const c = "[".repeat(fs.filter(f => f.e === pay).length) + (pq && pay === pq.e ? "(" : ""); if (c) { cls += " sqe"; par = ` data-post="${c}"`; } } }
         if (playingVk === vk) cls += " playing";
         const glyph = qcf ? ch : (t === "e" ? `﴿${AR(parseVk(vk)[1])}﴾` : esc(text));
         const style = qcf ? ` style="font-family:'${font}'"` : "";
         const bmSt = t === "e" && cls.includes(" bm") ? `--bm:${bmKind(bmOf(vk).k)[2]};` : "";
         const style2 = bmSt ? (style ? style.replace(' style="', ` style="${bmSt}`) : ` style="${bmSt}"`) : style;
-        return `<span class="${cls}" data-vk="${vk}" data-t="${t}"${t === "w" ? ` data-i="${pos[vk]}"` : ""}${style2}>${glyph}</span>`;
+        return `<span class="${cls}"${par} data-vk="${vk}" data-t="${t}"${t === "w" ? ` data-i="${pos[vk]}"` : ""}${style2}>${glyph}</span>`;
       }).join("");
       const center = ln.length === 1 && (ln[0][0] === "h" || ln[0][0] === "b");
       const sy = opt.marks ? [...new Set(vks.map(v => { const [a, b] = parseVk(v); const q = siyaqOf(a, b); return q ? key(a, q.n) : null; }).filter(Boolean))] : [];
@@ -2188,7 +2202,7 @@ function mushaf() {
     <div class="rb-end">${muPlayBtns()}<button class="rb-ic" id="mu-bm" aria-pressed="${bm}" aria-label="${bm ? "برداشتن نشانک ادامه خواندن از این صفحه" : "گذاشتن نشانک ادامه خواندن روی این صفحه"}">${ICON_BMADD(bm)}</button><button class="rb-ic" id="mu-more" aria-label="ابزارهای مصحف: پخش، یادداشت‌ها، جستجو و تنظیمات">${ICON_DOTS}</button></div>
   </div>
   ${tipCard("mushaf")}
-  <div id="mushaf-page">${renderPages([mushafPage], {marks: cfg.mMarks !== false, weak: cfg.showWeak, foot: true})}</div>
+  <div id="mushaf-page">${renderPages([mushafPage], {marks: cfg.mMarks !== false, paren: cfg.mParen !== false, weak: cfg.showWeak, foot: true})}</div>
   <div class="mnav2"><button class="small btn-ghost" id="pg-next" ${mushafPage >= 604 ? "disabled" : ""}>→ صفحه بعد</button><button class="small btn-ghost" id="pg-prev" ${mushafPage <= 1 ? "disabled" : ""}>صفحه قبل ←</button></div>
   ${mpBar()}
   </div>`;
@@ -2356,6 +2370,7 @@ function openMuTools() {
       <div class="row" style="flex-wrap:nowrap"><button class="small" style="flex:1" id="mt-search">جستجو در قرآن</button><button class="small" style="flex:1" id="mt-dark">${applySettings.dark ? "حالت روز" : "حالت شب"}</button><button class="small" style="flex:1" id="mt-set">تنظیمات</button></div>
       <label class="switch small"><span>نوار وضعیت سیاق کنار سطرها<br><span class="muted">رنگ هر سطر نشان می‌دهد سیاق آن تازه، در حال حفظ، تثبیت‌شده یا نیازمند مرور است.</span></span><input type="checkbox" id="mt-marks" ${cfg.mMarks !== false ? "checked" : ""}></label>
       ${cfg.mMarks !== false ? legend() : ""}
+      <label class="switch small"><span>پرانتز قرمز سیاق‌ها و کروشه قرمز فصل‌ها<br><span class="muted">ابتدای هر سیاق «(» و انتهایش «)»، و ابتدای هر فصل «[» و انتهایش «]» قرمز می‌آید.</span></span><input type="checkbox" id="mt-paren" ${cfg.mParen !== false ? "checked" : ""}></label>
       <label class="switch small"><span>صدای ورق زدن<br><span class="muted">با رفتن به صفحه بعد یا قبل، صدای آرام ورق خوردن کاغذ پخش می‌شود.</span></span><input type="checkbox" id="mt-pgsnd" ${cfg.pageSound !== false ? "checked" : ""}></label>
       ${Object.keys(st.err || {}).length ? `<label class="switch small"><span>نشان دادن آیه‌های نیازمند تثبیت<br><span class="muted">زیر آیه‌های اشتباه‌شده خط نقطه‌چین و کلمه‌های اشتباه رنگی می‌شوند.</span></span><input type="checkbox" id="showweak" ${cfg.showWeak ? "checked" : ""}></label>` : ""}
       <p class="small muted">روی هر کلمه بزنید تا معنا، تفسیر، یادداشت و ترتیل آیه را ببینید. با کشیدن صفحه به چپ و راست ورق بزنید. یک لمس روی فضای خالی صفحه، پخش‌کننده و منوی پایین را نشان می‌دهد یا پنهان می‌کند.</p>
@@ -2369,6 +2384,7 @@ function openMuTools() {
   box.querySelector("#mt-dark").addEventListener("click", () => { toggleDark(); openMuTools(); });
   box.querySelector("#mt-set").addEventListener("click", () => { close(); openSettings(); });
   box.querySelector("#mt-marks").addEventListener("change", e => { cfg.mMarks = e.target.checked; saveCfg(); render(); openMuTools(); });
+  box.querySelector("#mt-paren").addEventListener("change", e => { cfg.mParen = e.target.checked; saveCfg(); render(); openMuTools(); });
   box.querySelector("#mt-pgsnd").addEventListener("change", e => { cfg.pageSound = e.target.checked; saveCfg(); if (cfg.pageSound) pageSound(); });
   const sw = box.querySelector("#showweak"); if (sw) sw.addEventListener("change", () => { cfg.showWeak = sw.checked; saveCfg(); render(); openMuTools(); });
 }
