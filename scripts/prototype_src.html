@@ -584,7 +584,8 @@ select,input[type=text],input[type=search],input[type=tel],textarea{border:none;
 .prelist button{border:none;border-radius:99px;background:var(--tonal);padding:6px 12px;font-size:13px;min-height:34px}
 .prelist .pm{color:var(--lapis);font-weight:700}
 /* Sign-in: a full page of its own */
-.intro.gate{padding:0;justify-content:stretch;overflow-y:auto;display:grid;grid-template-rows:auto 1fr}
+.intro.gate{padding:0;justify-content:flex-start;overflow-y:auto;display:flex;flex-direction:column;gap:0}
+.gate .ghero{display:grid;grid-template-rows:auto 1fr;flex:1 0 auto}
 .gate .gbrand{padding:calc(40px + env(safe-area-inset-top,0px)) 24px 24px;display:flex;flex-direction:column;gap:12px}
 .gate .glogo{width:64px;height:64px;border-radius:20px;background:color-mix(in srgb,var(--on-lapis) 16%,transparent);display:grid;place-items:center}
 .gate .glogo svg{width:40px;height:40px}
@@ -603,7 +604,7 @@ select,input[type=text],input[type=search],input[type=tel],textarea{border:none;
 .gate .werr{background:var(--rose,#F6D9D6);color:var(--ink)}
 .gate .gnote{font-size:13px;color:var(--muted)}
 @media (min-width:760px){
-  .intro.gate{grid-template-rows:none;grid-template-columns:minmax(0,1.1fr) minmax(380px,1fr)}
+  .gate .ghero{grid-template-rows:none;grid-template-columns:minmax(0,1.1fr) minmax(380px,1fr)}
   .gate .gbrand{justify-content:center;padding:48px clamp(32px,6vw,88px)}
   .gate .gbrand h1{font-size:34px}
   .gate .gbrand p{font-size:17px;max-width:520px}
@@ -635,31 +636,125 @@ select,input[type=text],input[type=search],input[type=tel],textarea{border:none;
 .pseg button{border-radius:999px}
 .tchips{display:none}
 .miniprog{display:none}
-/* Site layout: the web copy on a wide screen (tablet landscape and desktop) gets a side menu and a wider reading column.
-   The Android app and phone-width browsers keep the phone layout above. */
+/* ===== Website look (html.site = a normal browser tab; html.appui = Android app or installed web app) =====
+   Phone-width browsers keep the app layout above; from 900px the site gets a top header, wide columns, modal dialogs and a footer. */
+.sbrand,.smore,.sacts,.sfoot,.tabs .sbrand,.tabs .smore{display:none}
 @media (min-width:900px){
-  html.site .app{max-width:1180px;display:grid;grid-template-columns:240px minmax(0,1fr);align-items:start;gap:0 8px}
-  html.site .tabs{position:sticky;top:0;grid-column:1;grid-row:1;max-width:none;margin:0;height:100vh;display:flex;flex-direction:column;justify-content:flex-start;gap:4px;padding:84px 14px 14px;border-top:0;border-inline-end:1px solid var(--line);background:var(--surface)}
-  html.site .tabs::before{content:"حفظ تدبری";position:absolute;top:26px;inset-inline:14px;font-size:20px;font-weight:800;color:var(--lapis)}
-  html.site .tabs button{flex-direction:row;justify-content:flex-start;gap:12px;min-height:46px;padding:8px 14px;border-radius:12px;font-size:15px}
-  html.site .tabs button:hover{background:var(--lapis-soft)}
-  html.site .tabs button[aria-current="page"] svg{background:none;color:var(--lapis)}
-  html.site .tabs button[aria-current="page"]{background:var(--lapis-soft)}
-  html.site .tabs{overflow-y:auto;padding-bottom:24px}
-  html.site body.reading .tabs{transform:none!important}
-  html.site .tabs>button svg{width:24px;height:24px;padding:0;flex:none}
-  html.site .navmore{display:flex;flex-direction:column;gap:2px;margin-top:6px;border-top:1px solid var(--line);padding-top:4px}
-  html.site .navmore .mitem{min-height:40px;font-size:14px;padding:6px 10px;gap:10px}
-  html.site .navmore .mitem .mi{width:30px;height:30px;border-radius:10px;background:none}
-  html.site .navmore .mgroup h3{padding:10px 10px 2px}
-  html.site main{grid-column:2;grid-row:1;padding-block:28px 48px;padding-inline:32px;max-width:860px;width:100%;margin-inline:auto}
-  html.site .sheet{max-width:860px;inset-block:0;box-shadow:0 0 0 100vmax rgba(0,0,0,.28)}
-  html.site .intro.gate{padding:0}
-  html.site #wordbar .wordbar,html.site .wordbar{bottom:0;max-width:860px}
+  html.site body{background:var(--paper);margin:0}
+  html.site .app{max-width:none;display:flex;flex-direction:column;min-height:100vh}
+  /* header */
+  html.site .tabs{position:sticky;top:0;z-index:8;order:-1;max-width:none;margin:0;min-height:64px;height:64px;display:flex;flex-direction:row;align-items:center;gap:2px;
+    padding:0 max(24px,calc(50% - 600px));background:color-mix(in srgb,var(--surface) 90%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(0,0,0,.02)}
+  html.site body.reading .tabs,html.site body.reading:not(.chrome) .tabs{transform:none!important}
+  html.site .sbrand{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--lapis);margin-inline-end:20px;white-space:nowrap}
+  html.site .sbrand svg{width:34px;height:34px;border-radius:9px;flex:none}
+  html.site .tabs>button[data-tab]{flex-direction:row;gap:8px;min-height:40px;padding:6px 14px;border-radius:999px;font-size:14.5px;color:var(--ink);font-weight:500;white-space:nowrap}
+  html.site .tabs>button[data-tab] svg{width:18px;height:18px;padding:0;background:none!important;color:var(--muted)}
+  html.site .tabs>button[data-tab]:hover{background:var(--tonal)}
+  html.site .tabs>button[data-tab][aria-current="page"]{background:var(--tonal2);color:var(--lapis);font-weight:800}
+  html.site .tabs>button[data-tab][aria-current="page"] svg{color:var(--lapis)}
+  html.site .smore{display:flex;align-items:center;gap:4px;border:none;background:none;min-height:40px;padding:6px 14px;border-radius:999px;font-size:14.5px;color:var(--ink);white-space:nowrap}
+  html.site .tabs .smore{flex-direction:row;border-radius:999px;font-weight:500}
+  html.site .tabs .smore svg{width:16px;height:16px;padding:0;background:none;transition:transform .15s}
+  html.site .smore:hover,html.site .tabs.open .smore{background:var(--tonal)}
+  html.site .tabs.open .smore svg{transform:rotate(180deg)}
+  html.site .sacts{display:flex;align-items:center;gap:2px;margin-inline-start:auto}
+  html.site .tabs .sacts .icon-btn{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:none;color:var(--ink);display:grid;place-items:center;flex-direction:row}
+  html.site .tabs .sacts .icon-btn:hover{background:var(--tonal)}
+  html.site .tabs .sacts svg{width:20px;height:20px;padding:0;border-radius:0;background:none!important}
+  html.site .sav{all:unset;cursor:pointer;margin-inline-start:6px;border-radius:50%}
+  html.site .sav .av{width:38px;height:38px;font-size:16px}
+  html.site .sav:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
+  /* every feature: a drop-down panel under the header */
+  html.site .navmore{display:none;position:absolute;top:100%;inset-inline:max(24px,calc(50% - 600px));margin-top:8px;padding:18px;border:1px solid var(--line);border-radius:20px;background:var(--surface);box-shadow:0 18px 48px rgba(0,0,0,.16);
+    grid-template-columns:repeat(5,minmax(0,1fr));gap:4px 14px;max-height:calc(100vh - 100px);overflow-y:auto}
+  html.site .tabs.open .navmore{display:grid}
+  html.site .navmore .mgroup h3{padding:6px 10px 4px;font-size:12.5px;color:var(--muted)}
+  html.site .tabs .navmore .mitem{flex-direction:row;justify-content:flex-start;align-items:center;min-height:48px;font-size:14px;padding:6px 8px;gap:10px;border-radius:12px;color:var(--ink);text-align:start;line-height:1.5}
+  html.site .tabs .navmore .mitem svg{width:18px;height:18px;padding:0;border-radius:0;background:none}
+  html.site .tabs .navmore .mitem:hover{background:var(--tonal)}
+  html.site .navmore .mitem .mi{width:32px;height:32px;border-radius:10px;background:var(--tonal)}
+  /* page */
+  html.site main{width:100%;max-width:1000px;margin-inline:auto;padding:32px 24px 56px;gap:20px}
+  html.site main[data-tab="home"]{max-width:1200px}
+  html.site main[data-tab="mushaf"]{max-width:860px}
+  html.site main .tb-acts{display:none}
+  html.site main .topbar h1{font-size:28px;font-weight:800}
+  html.site main .topbar .hello .av{width:56px;height:56px;font-size:22px}
+  html.site .card{padding:22px;border-radius:24px}
+  html.site .hero{padding:30px 32px}
+  html.site .hero h2{font-size:30px}
+  html.site .subnav{max-width:420px}
+  html.site .hgrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
+  html.site .hcol{display:flex;flex-direction:column;gap:20px;min-width:0}
+  html.site .hside{position:sticky;top:88px}
+  html.site .hside .searchbar{min-height:52px}
+  html.site .player,html.site body.reading:not(.chrome) .player{bottom:20px}
+  html.site .wordbar,html.site body.reading:not(.chrome) .wordbar{bottom:16px;max-width:760px}
   html.site .dl-pill{bottom:20px}
   html.site .toast{bottom:28px}
-  html.site .card{padding:20px}
-  html.site .hero{padding:26px 28px}
+  /* dialogs float over the page instead of covering it */
+  html.site .sheet{top:4vh;bottom:4vh;inset-inline:0;max-width:820px;border-radius:24px;overflow:hidden;box-shadow:0 0 0 100vmax rgba(0,0,0,.35),0 24px 60px rgba(0,0,0,.25)}
+  html.site .sheet header{padding:12px 18px}
+  html.site .sheet .body{padding:22px 26px}
+  /* footer */
+  html.site .sfoot{display:block;margin-top:auto;background:var(--surface);border-top:1px solid var(--line);color:var(--ink)}
+  html.site .sf-in{max-width:1200px;margin-inline:auto;padding:36px 24px 20px;display:grid;grid-template-columns:minmax(0,2fr) 1fr 1fr;gap:32px}
+  html.site .sf-logo{display:flex;align-items:center;gap:10px;font-size:18px;color:var(--lapis)}
+  html.site .sf-logo svg{width:36px;height:36px;border-radius:10px}
+  html.site .sf-brand p{font-size:14px;color:var(--muted);line-height:2;margin-top:10px;max-width:460px}
+  html.site .sf-col{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+  html.site .sf-col h3{font-size:14px;margin-bottom:4px}
+  html.site .sf-col a,html.site .sf-col button{all:unset;cursor:pointer;font-size:14px;color:var(--muted);padding:2px 0}
+  html.site .sf-col a:hover,html.site .sf-col button:hover{color:var(--lapis);text-decoration:underline}
+  html.site .sf-col a:focus-visible,html.site .sf-col button:focus-visible{outline:2px solid var(--lapis);outline-offset:2px}
+  html.site .sf-bottom{max-width:1200px;margin-inline:auto;padding:14px 24px 22px;border-top:1px solid var(--line);display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+  html.site .sfoot .sf-bottom a{color:inherit}
+}
+/* website front page (sign-in): header, hero with the form, features, steps, Android app */
+.lhead,.lsec{display:none}
+html.site .gate .lhead{display:block;position:sticky;top:0;z-index:2;background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);color:var(--ink)}
+html.site .lh-in{max-width:1200px;margin-inline:auto;padding:10px 16px;display:flex;align-items:center;gap:16px}
+html.site .gate .sbrand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--lapis);white-space:nowrap}
+html.site .gate .sbrand svg{width:34px;height:34px;border-radius:9px}
+html.site .lh-nav{display:none;gap:4px}
+html.site .lh-nav a{color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:99px;font-size:14.5px}
+html.site .lh-nav a:hover{background:var(--tonal)}
+html.site .lh-act{margin-inline-start:auto;display:flex;gap:8px;align-items:center}
+html.site .lh-in-btn{color:var(--lapis);text-decoration:none;font-weight:700;padding:8px 14px;border-radius:99px}
+html.site .lh-in-btn:hover{background:var(--tonal)}
+html.site .gate .lh-up-btn{display:inline-flex;align-items:center;justify-content:center;background:var(--lapis);color:var(--on-lapis);text-decoration:none;font-weight:700;padding:10px 18px;border-radius:99px;white-space:nowrap}
+html.site .gate .lsec .lh-up-btn{background:#F2CF74;color:#3A2D00;padding:14px 28px;font-size:16px}
+html.site .gate .lsec{display:block;background:var(--paper);color:var(--ink);padding:48px 16px}
+html.site .gate .lsec.alt{background:var(--surface)}
+html.site .l-in{max-width:1200px;margin-inline:auto}
+html.site .lsec h2{font-size:24px;font-weight:800;text-align:center}
+html.site .lsub{font-size:15.5px;color:var(--muted);text-align:center;max-width:640px;margin:10px auto 0;line-height:2}
+html.site .lgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;margin-top:28px}
+@media (min-width:900px){html.site .lgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+html.site .lcard{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:22px;display:flex;flex-direction:column;gap:8px}
+html.site .lcard .lic{font-size:26px;width:52px;height:52px;border-radius:16px;background:var(--tonal);display:grid;place-items:center}
+html.site .lcard h3{font-size:17px}
+html.site .lcard p,html.site .lsteps p{font-size:14.5px;color:var(--muted);line-height:2}
+html.site .lsteps{list-style:none;padding:0;margin:28px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+html.site .lsteps li{display:flex;flex-direction:column;gap:6px;align-items:center;text-align:center;padding:8px 16px}
+html.site .lno{width:48px;height:48px;border-radius:50%;background:var(--lapis);color:var(--on-lapis);display:grid;place-items:center;font-weight:800;font-size:20px}
+html.site .lsteps h3{font-size:17px;margin-top:4px}
+html.site .lcta{display:flex;justify-content:center;margin-top:24px}
+html.site .lapp{display:flex;flex-direction:column;align-items:center;gap:20px;background:var(--lapis);color:var(--on-lapis);border-radius:28px;padding:32px 24px}
+html.site .lapp h2,html.site .lapp .lsub{color:inherit;opacity:1}
+html.site .lapp .lsub{opacity:.88}
+html.site .gate .sfoot{display:block;background:var(--surface);color:var(--muted);border-top:1px solid var(--line)}
+html.site .gate .sf-bottom{max-width:1200px;margin-inline:auto;padding:16px;display:flex;justify-content:space-between;font-size:13px}
+html.site .gate .sf-bottom a{color:inherit}
+@media (min-width:900px){
+  html.site .lh-in{padding:12px 24px}
+  html.site .lh-nav{display:flex}
+  html.site .gate .ghero{min-height:calc(100vh - 62px)}
+  html.site .gate .lsec{padding:72px 24px}
+  html.site .lsec h2{font-size:30px}
+  html.site .lapp{flex-direction:row;justify-content:space-between;text-align:start;padding:40px 48px}
+  html.site .lapp h2,html.site .lapp .lsub{text-align:start;margin-inline:0}
 }
 .ai-card{background:linear-gradient(135deg,var(--lapis-soft),var(--gold-soft));border:none;gap:10px}
 .ai-card .ai-h{display:inline-flex;align-items:center;gap:6px}
@@ -748,7 +843,13 @@ function jsonOf(url) {
 }
 const VERSION = "0.18.0";
 const IS_APP = !!(window.Android && window.Android.qcfReady);
-if (!IS_APP) document.documentElement.classList.add("site");
+// Website vs app: the Android app and the web copy installed on a device (home-screen PWA) keep the app look
+// (bottom bar, phone column, splash); a normal browser tab gets the website look (top header, wide columns, footer, landing).
+const IS_PWA = (() => { try { return ["standalone", "fullscreen", "minimal-ui"].some(m => matchMedia("(display-mode: " + m + ")").matches) || !!navigator.standalone; } catch (e) { return false; } })();
+const IS_SITE = !IS_APP && !IS_PWA;
+document.documentElement.classList.add(IS_SITE ? "site" : "appui");
+const WIDE_Q = matchMedia("(min-width:900px)");
+const wideSite = () => IS_SITE && WIDE_Q.matches;
 // The app downloads content from the configured site; a web copy reads it from the server it is served from
 const SITE_BASE = !IS_APP && /^https?:/.test(location.protocol) ? new URL(DATA_BASE + "../", location.href).href : "/*SITEBASE*/";
 const REPO_API = "https://api.github.com/repos/kmazraee/tadabbor-hefz/releases?per_page=10";
@@ -1592,7 +1693,7 @@ function render() {
   const v = document.getElementById("view"), html = ({home, map, review, mushaf, path, progress, me})[tab](), same = render.tab === tab, y = window.scrollY;
   if (QUIET && same && render.html === html) return;
   render.tab = tab; render.html = html;
-  v.innerHTML = html;
+  v.innerHTML = html; v.dataset.tab = tab;
   document.body.classList.toggle("reading", tab === "mushaf"); if (!same && tab !== "mushaf") document.body.classList.remove("chrome");
   if (same && y && Math.abs(window.scrollY - y) > 1) window.scrollTo(0, y);
   v.querySelectorAll("[data-open]").forEach(el => el.addEventListener("click", () => openSurah(+el.dataset.open)));
@@ -1617,7 +1718,7 @@ function render() {
   v.querySelectorAll("[data-pday]").forEach(el => el.addEventListener("click", () => { prog.pick = +el.dataset.pday; render(); }));
   wireQcf(v);
   fitPages(v);
-  paintNavMore();
+  paintNavMore(); paintSiteActs();
   clearTimeout(render.t); render.t = setTimeout(() => { checkBadges(); updateNative(); }, 1500);
 }
 
@@ -1628,7 +1729,7 @@ function nextToLearn() {
   if (unlocked(L)) for (const sn of L.surahs) { const s = S[sn], q = s.siyaqs.find(q2 => status(key(sn, q2.n)) === "new"); if (q) return {s, q, k: key(sn, q.n)}; }
   return cfg.freePath || passed("l6") ? all.find(x => status(x.k) === "new") : null;
 }
-const topBar = h => { const c = surahCounts(); return `<div class="topbar"><div class="row between" style="flex-wrap:nowrap"><div style="flex:1;min-width:0">${h}</div><div class="row" style="gap:4px;flex-wrap:nowrap"><button class="icon-btn btn-ghost" data-darktoggle aria-label="${applySettings.dark ? "حالت روز" : "حالت شب"}" aria-pressed="${!!applySettings.dark}">${applySettings.dark ? ICON_SUN : ICON_MOON}</button><button class="icon-btn btn-ghost" data-search aria-label="جستجو در قرآن">${ICON_SEARCH}</button><button class="icon-btn btn-ghost" data-guide="" aria-label="راهنما">${ICON_HELP}</button><button class="icon-btn btn-ghost" data-settings aria-label="تنظیمات">${ICON_GEAR}</button></div></div>
+const topBar = h => { const c = surahCounts(); return `<div class="topbar"><div class="row between" style="flex-wrap:nowrap"><div style="flex:1;min-width:0">${h}</div><div class="row tb-acts" style="gap:4px;flex-wrap:nowrap"><button class="icon-btn btn-ghost" data-darktoggle aria-label="${applySettings.dark ? "حالت روز" : "حالت شب"}" aria-pressed="${!!applySettings.dark}">${applySettings.dark ? ICON_SUN : ICON_MOON}</button><button class="icon-btn btn-ghost" data-search aria-label="جستجو در قرآن">${ICON_SEARCH}</button><button class="icon-btn btn-ghost" data-guide="" aria-label="راهنما">${ICON_HELP}</button><button class="icon-btn btn-ghost" data-settings aria-label="تنظیمات">${ICON_GEAR}</button></div></div>
   <div class="counters" aria-label="پیشرفت شما از ۱۱۴ سوره"><span class="chip mem">حفظ <b class="num">${FA(c.m)}</b> سوره</span><span class="chip tad">تدبر <b class="num">${FA(c.t)}</b> سوره</span><span class="small muted">از ۱۱۴</span></div></div>`; };
 
 // The one thing to do next on the journey: foundations, a siyaq of the current level, or passing the level
@@ -1702,25 +1803,35 @@ function home() {
   const t0 = today(), wk = weekSum(t0 - 6, t0);
   const tj = jd(t0), wdn = ["یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه", "شنبه"][(t0 + 4) % 7];
   const wdays = range(t0 - 6, t0), wvals = wdays.map(dayAct), wmax = Math.max(1, ...wvals);
+  const hello = topBar(`<div class="hello"><span class="av" aria-hidden="true">${avInner()}</span><div><h1>${myName() ? "سلام " + esc(myName()) : "حفظ تدبری"}</h1><span class="small muted">${wdn} ${FA(tj.d)} ${JM[tj.m - 1]}</span></div></div>`);
+  const searchBar = `<button class="searchbar" data-search aria-label="جستجو در همه‌جا"><span aria-hidden="true">${ICON_SEARCH}</span><span>جستجو: آیه، سوره، سیاق، دفتر تدبر…</span></button>`;
+  const notices = `${upd.app ? `<section class="card">${appUpdHtml()}</section>` : ""}
+  ${upd.meta ? `<section class="card"><div class="row between"><span class="small"><b>به‌روزرسانی آماده است:</b> محتوای تازه سیاق‌ها</span><button class="small btn-main" data-settings>مشاهده</button></div></section>` : ""}
+  ${qcfCard()}
+  ${trActive ? `<section class="card"><h3>ذخیره ترجمه‌ها روی گوشی</h3><p class="small muted">${FA(TRANSLATIONS.filter(x => x[0] !== "none" && (x[3] || transLocal(x[0]))).length)} از ۱۳ ترجمه روی گوشی است.</p></section>` : ""}
+  ${tipCard("home")}`;
+  const weakCard = weak.length ? `<section class="card"><div class="row between"><span class="small"><b class="num">${FA(weak.length)}</b> آیه نیازمند تثبیت در دفتر اشتباهات</span><span class="row" style="gap:6px"><button class="small" data-weak>دفتر اشتباهات</button><button class="small btn-main" data-drill>تمرین</button></span></div></section>` : "";
+  const weekCard = fresh ? "" : `<button class="weekcard" data-goto="progress" aria-label="دیدن پیشرفت روزانه، ماهانه و سالانه"><span class="row between"><b>این هفته</b><span class="small muted">${FA(streakNow())} روز پیوسته${streakBest() > streakNow() ? " · رکورد " + FA(streakBest()) : ""} · پیشرفت کامل ‹</span></span>
+    <span class="wbars" aria-hidden="true">${wvals.map((v, i) => `<span class="${i === 6 ? "now" : ""}"><i style="height:${Math.max(6, v / wmax * 44)}px"></i><small>${WD[(wdays[i] + 5) % 7]}</small></span>`).join("")}</span>
+    <span class="small muted num">${FA(wk.a)} آیه · ${FA(wk.t)} سیاق تدبر · ${FA(wk.r + wk.tr)} مرور · ${FA(solidAyat)} از ${FA(totalAyat)} آیه قرآن تثبیت شده</span></button>`;
+  const pathCard = `<section class="card fixsec" aria-label="مسیر یادگیری"><div class="row between"><h2>مسیر یادگیری</h2><button class="small btn-ghost" data-goto="path">همه قدم‌ها ‹</button></div>
+    ${passed("intro") ? "" : `<span class="small muted">قدم‌ها به ترتیب باز می‌شوند.</span>`}${stepper()}</section>`;
+  // Website on a wide screen: the day's work in a main column, the assistant, notices and the week in a side column
+  if (wideSite()) return `${hello}
+  <div class="hgrid"><div class="hcol">${journeyHero()}${resumeCard()}${dayGoalCard(fresh)}${todayCard(all, due, tdDue, weak, fresh)}${pathCard}${preCard()}</div>
+  <aside class="hcol hside" aria-label="کنار صفحه">${searchBar}${aiCard()}${weekCard}${weakCard}${notices}</aside></div>`;
   return `
-  ${topBar(`<div class="hello"><span class="av" aria-hidden="true">${avInner()}</span><div><h1>${myName() ? "سلام " + esc(myName()) : "حفظ تدبری"}</h1><span class="small muted">${wdn} ${FA(tj.d)} ${JM[tj.m - 1]}</span></div></div>`)}
+  ${hello}
   ${aiCard()}
   ${journeyHero()}
   ${resumeCard()}
   ${dayGoalCard(fresh)}
   ${todayCard(all, due, tdDue, weak, fresh)}
-  <button class="searchbar" data-search aria-label="جستجو در همه‌جا"><span aria-hidden="true">${ICON_SEARCH}</span><span>جستجو: آیه، سوره، سیاق، دفتر تدبر…</span></button>
-  ${upd.app ? `<section class="card">${appUpdHtml()}</section>` : ""}
-  ${upd.meta ? `<section class="card"><div class="row between"><span class="small"><b>به‌روزرسانی آماده است:</b> محتوای تازه سیاق‌ها</span><button class="small btn-main" data-settings>مشاهده</button></div></section>` : ""}
-  ${qcfCard()}
-  ${trActive ? `<section class="card"><h3>ذخیره ترجمه‌ها روی گوشی</h3><p class="small muted">${FA(TRANSLATIONS.filter(x => x[0] !== "none" && (x[3] || transLocal(x[0]))).length)} از ۱۳ ترجمه روی گوشی است.</p></section>` : ""}
-  ${tipCard("home")}
-  ${weak.length ? `<section class="card"><div class="row between"><span class="small"><b class="num">${FA(weak.length)}</b> آیه نیازمند تثبیت در دفتر اشتباهات</span><span class="row" style="gap:6px"><button class="small" data-weak>دفتر اشتباهات</button><button class="small btn-main" data-drill>تمرین</button></span></div></section>` : ""}
-  ${fresh ? "" : `<button class="weekcard" data-goto="progress" aria-label="دیدن پیشرفت روزانه، ماهانه و سالانه"><span class="row between"><b>این هفته</b><span class="small muted">${FA(streakNow())} روز پیوسته${streakBest() > streakNow() ? " · رکورد " + FA(streakBest()) : ""} · پیشرفت کامل ‹</span></span>
-    <span class="wbars" aria-hidden="true">${wvals.map((v, i) => `<span class="${i === 6 ? "now" : ""}"><i style="height:${Math.max(6, v / wmax * 44)}px"></i><small>${WD[(wdays[i] + 5) % 7]}</small></span>`).join("")}</span>
-    <span class="small muted num">${FA(wk.a)} آیه · ${FA(wk.t)} سیاق تدبر · ${FA(wk.r + wk.tr)} مرور · ${FA(solidAyat)} از ${FA(totalAyat)} آیه قرآن تثبیت شده</span></button>`}
-  <section class="card fixsec" aria-label="مسیر یادگیری"><div class="row between"><h2>مسیر یادگیری</h2><button class="small btn-ghost" data-goto="path">همه قدم‌ها ‹</button></div>
-    ${passed("intro") ? "" : `<span class="small muted">قدم‌ها به ترتیب باز می‌شوند.</span>`}${stepper()}</section>
+  ${searchBar}
+  ${notices}
+  ${weakCard}
+  ${weekCard}
+  ${pathCard}
   ${preCard()}
   `;
 }
@@ -4376,6 +4487,50 @@ function paintNavMore() {
   paintNavMore.html = html; el.innerHTML = html; menuClick(el, groups);
 }
 
+// ---------- website chrome (browser tab only, see IS_SITE) ----------
+// On a wide screen the section bar becomes a top header: brand, the five sections, «همه امکانات» (every feature in a drop-down
+// panel) and the actions (search, day/night, help, settings, account). A footer closes each page. Phone-width browsers keep the
+// bottom bar; the Android app and the installed web app never get any of this.
+function siteChrome() {
+  if (!IS_SITE) return;
+  const app = document.querySelector(".app"), nav = app.querySelector(".tabs"), more = document.getElementById("navmore");
+  app.prepend(nav);
+  nav.insertAdjacentHTML("afterbegin", `<button type="button" class="sbrand" data-sbrand aria-label="حفظ تدبری، صفحه امروز">${LOGO_SVG}<span>حفظ تدبری</span></button>`);
+  more.insertAdjacentHTML("beforebegin", `<button type="button" class="smore" aria-expanded="false" aria-controls="navmore">همه امکانات ${ICON_CHEV}</button>`);
+  nav.insertAdjacentHTML("beforeend", `<div class="sacts" id="sacts"></div>`);
+  const btn = nav.querySelector(".smore");
+  const setOpen = on => { nav.classList.toggle("open", on); btn.setAttribute("aria-expanded", on); };
+  btn.addEventListener("click", e => { e.stopPropagation(); setOpen(!nav.classList.contains("open")); });
+  more.addEventListener("click", e => { if (e.target.closest("[data-mi]")) setOpen(false); });
+  document.addEventListener("click", e => { if (nav.classList.contains("open") && !more.contains(e.target)) setOpen(false); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && nav.classList.contains("open")) { setOpen(false); btn.focus(); } });
+  nav.querySelector("[data-sbrand]").addEventListener("click", () => { document.getElementById("sheet").innerHTML = ""; tab = "home"; closeWordbar(); render(); window.scrollTo(0, 0); });
+  nav.querySelector("#sacts").addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.hasAttribute("data-search")) openSearch();
+    else if (b.hasAttribute("data-darktoggle")) toggleDark();
+    else if (b.hasAttribute("data-guide")) openGuide("");
+    else if (b.hasAttribute("data-settings")) openSettings();
+    else if (b.hasAttribute("data-sme")) nav.querySelector('[data-tab="me"]').click();
+  });
+  const y = FA(jd(today()).y), secs = [["home", "امروز"], ["path", "مسیر یادگیری"], ["mushaf", "قرآن"], ["review", "تمرین و مرور"], ["me", "پیشرفت من"]];
+  app.insertAdjacentHTML("beforeend", `<footer class="sfoot"><div class="sf-in">
+    <div class="sf-brand"><span class="sf-logo">${LOGO_SVG}<b>حفظ تدبری</b></span><p>حفظ قرآن با تدبر در سیاق‌ها، به روش «تدبر در قرآن کریم» استاد علی صبوحی طسوجی. پیشرفت شما روی حساب‌تان می‌ماند و در سایت و برنامه اندروید یکی است.</p></div>
+    <nav class="sf-col" aria-label="بخش‌های سایت"><h3>بخش‌ها</h3>${secs.map(([t, l]) => `<button type="button" data-sftab="${t}">${l}</button>`).join("")}</nav>
+    <nav class="sf-col" aria-label="پیوندها"><h3>حفظ تدبری</h3><a href="${RATE_URL}" target="_blank" rel="noopener">دریافت برنامه اندروید از کافه‌بازار</a><button type="button" data-sfguide>راهنمای استفاده</button><a href="privacy.html">حریم خصوصی</a></nav>
+  </div><div class="sf-bottom"><span>© ${y} حفظ تدبری</span><span class="num">نسخه ${FA(VERSION)}</span></div></footer>`);
+  const foot = app.querySelector(".sfoot");
+  foot.querySelectorAll("[data-sftab]").forEach(b => b.addEventListener("click", () => nav.querySelector(`[data-tab="${b.dataset.sftab}"]`).click()));
+  foot.querySelector("[data-sfguide]").addEventListener("click", () => openGuide(""));
+  // The home page changes its columns when the window crosses the wide-screen width
+  WIDE_Q.addEventListener("change", () => { try { if (tab === "home") { render.html = ""; render(); } } catch (e) {} });
+}
+function paintSiteActs() {
+  const el = IS_SITE && document.getElementById("sacts"); if (!el) return;
+  const html = `<button class="icon-btn btn-ghost" data-search aria-label="جستجو" title="جستجو">${ICON_SEARCH}</button><button class="icon-btn btn-ghost" data-darktoggle aria-label="${applySettings.dark ? "حالت روز" : "حالت شب"}" aria-pressed="${!!applySettings.dark}" title="${applySettings.dark ? "حالت روز" : "حالت شب"}">${applySettings.dark ? ICON_SUN : ICON_MOON}</button><button class="icon-btn btn-ghost" data-guide aria-label="راهنما" title="راهنما">${ICON_HELP}</button><button class="icon-btn btn-ghost" data-settings aria-label="تنظیمات" title="تنظیمات">${ICON_GEAR}</button><button class="sav" data-sme aria-label="حساب و پیشرفت من" title="${esc(myName() || "من")}"><span class="av" aria-hidden="true">${avInner()}</span></button>`;
+  if (paintSiteActs.html !== html) { paintSiteActs.html = html; el.innerHTML = html; }
+}
+
 // ---------- AI assistant: daily message at the top of home + chat ----------
 // The model is called only through a small server function (deploy/cloudflare-pages/functions/api/ai.js) whose address is set at
 // build time (AI_API); its API key never reaches the app. Without it, the daily box still works from a local summary.
@@ -5156,7 +5311,8 @@ const PHONE_OK = v => /^09\d{9}$/.test(v);
 // A full page of its own (not a popup): the app's name and what an account gives on one side, the form on the other.
 function showLogin(err, email, mode, prof) {
   const box = document.getElementById("intro"), up = mode === "up";
-  box.innerHTML = `<div class="intro gate" role="dialog" aria-modal="true" aria-label="${up ? "ساخت حساب" : "ورود"}" data-gate>
+  box.innerHTML = `<div class="intro gate" role="dialog" aria-modal="true" aria-label="${up ? "ساخت حساب" : "ورود"}" data-gate>${IS_SITE ? landHead() : ""}
+    <div class="ghero" id="g-top">
     <div class="gbrand">
       <span class="glogo" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 22a14 14 0 0 1 28 0M15 24a9 9 0 0 1 18 0M20 26a4 4 0 0 1 8 0"/><path d="M24 40c-4-3-10-4-16-3V29c6-1 12 0 16 3 4-3 10-4 16-3v8c-6-1-12 0-16 3z"/></svg></span>
       <h1>حفظ تدبری قرآن</h1>
@@ -5176,7 +5332,7 @@ function showLogin(err, email, mode, prof) {
       <div id="lg-alt"></div>
       <p class="gnote">${up ? "حساب دارید؟" : "حساب ندارید؟"} <a href="#" id="lg-switch">${up ? "وارد شوید" : "یک حساب تازه بسازید"}</a></p>
       <p class="gnote">برای استفاده از برنامه داشتن حساب لازم است. رمز عبور روی سرور به‌صورت رمزگذاری‌شده ذخیره می‌شود. شماره همراهی که در مشخصات می‌نویسید فقط روی همین دستگاه می‌ماند، مگر با همان شماره وارد شوید.</p>
-    </div></div>`;
+    </div></div>${IS_SITE ? landBody() : ""}</div>`;
   const val = () => box.querySelector("#lg-email").value.trim();
   const go = async () => {
     const em = val(), pw = box.querySelector("#lg-pass").value, pr = up ? readProfile(box, "lg") : null;
@@ -5193,6 +5349,29 @@ function showLogin(err, email, mode, prof) {
   box.querySelector("#lg-switch").addEventListener("click", e => { e.preventDefault(); showLogin("", val(), up ? "in" : "up"); });
   setTimeout(() => { const i = box.querySelector(up && !(prof && prof.name) ? "#lg-name" : val() ? "#lg-pass" : "#lg-email"); if (i) i.focus(); }, 50);
   if (typeof acctAltWire === "function") acctAltWire(box);
+  box.querySelectorAll("[data-lgo]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const up2 = a.dataset.lgo === "up"; if (up2 !== up) showLogin("", val(), up2 ? "up" : "in"); else { box.querySelector("#g-top").scrollIntoView({behavior: "smooth"}); box.querySelector(up ? "#lg-name" : "#lg-email").focus({preventScroll: true}); } }));
+  box.querySelectorAll("[data-ljump]").forEach(a => a.addEventListener("click", e => { e.preventDefault(); const t = box.querySelector("#" + a.dataset.ljump); if (t) t.scrollIntoView({behavior: "smooth"}); }));
+}
+// Website front page (browser tab only): a header, then the sign-in hero above, then what the app does, how it works and the Android app
+const landHead = () => `<header class="lhead"><div class="lh-in"><span class="sbrand">${LOGO_SVG}<span>حفظ تدبری</span></span>
+  <nav class="lh-nav" aria-label="بخش‌های صفحه"><a href="#l-feat" data-ljump="l-feat">امکانات</a><a href="#l-how" data-ljump="l-how">روش کار</a><a href="#l-app" data-ljump="l-app">برنامه اندروید</a></nav>
+  <span class="lh-act"><a href="#" class="lh-in-btn" data-lgo="in">ورود</a><a href="#" class="lh-up-btn" data-lgo="up">ساخت حساب رایگان</a></span></div></header>`;
+function landBody() {
+  const F = [["📖", "مصحف کامل با تفکیک سیاق", "۶۰۴ صفحه قرآن با قلم مصحف، ترجمه‌های فارسی، تفسیر و معنای کلمه به کلمه؛ مرز سیاق‌ها روی صفحه دیده می‌شود."],
+    ["🧭", "مسیر یادگیری قدم‌به‌قدم", "از مبانی تدبر تا شش سطح سوره‌ها؛ هر قدم با درس‌ها، فیلم‌ها و کتاب‌های همان سطح."],
+    ["🧠", "حفظ با تکرار فاصله‌دار", "هر سیاق پنج مرحله دارد و مرورها درست به‌موقع برنامه‌ریزی می‌شوند تا حفظ ماندگار شود."],
+    ["✍️", "دفتر تدبر و دفتر اشتباهات", "برداشت‌ها و پاسخ‌های تدبری شما و آیه‌هایی که در آن‌ها اشتباه می‌کنید، همه در یک جا."],
+    ["🎧", "تلاوت و ترجمه گویا", "تلاوت قاریان با تکرار آیه و سیاق، سرعت دلخواه و پخش ترجمه گویا."],
+    ["✨", "دستیار هوشمند", "پیام روزانه متناسب با پیشرفت شما و پاسخ به پرسش‌ها درباره قرآن و یادگیری."]];
+  const H = [["ساخت حساب", "با ایمیل، گوگل یا شماره همراه در کمتر از یک دقیقه."], ["آشنایی با مبانی تدبر", "فیلم‌ها یا کتاب مبانی را ببینید تا سطح ۱ باز شود."], ["هر روز یک سیاق", "تدبر کنید، حفظ کنید و مرورهای امروز را انجام دهید."]];
+  return `<section class="lsec" id="l-feat" aria-labelledby="l-feat-h"><div class="l-in"><h2 id="l-feat-h">هر آنچه برای حفظ با تدبر لازم است</h2><p class="lsub">حفظ تدبری قرآن را سیاق‌به‌سیاق پیش می‌برد: اول فهم و تدبر، بعد حفظ و مرور.</p>
+    <div class="lgrid">${F.map(([i, t, d]) => `<div class="lcard"><span class="lic" aria-hidden="true">${i}</span><h3>${t}</h3><p>${d}</p></div>`).join("")}</div></div></section>
+  <section class="lsec alt" id="l-how" aria-labelledby="l-how-h"><div class="l-in"><h2 id="l-how-h">روش کار در سه قدم</h2>
+    <ol class="lsteps">${H.map(([t, d], i) => `<li><span class="lno num">${FA(i + 1)}</span><h3>${t}</h3><p>${d}</p></li>`).join("")}</ol>
+    <div class="lcta"><a href="#" class="lh-up-btn" data-lgo="up">همین حالا شروع کنید</a></div></div></section>
+  <section class="lsec" id="l-app" aria-labelledby="l-app-h"><div class="l-in lapp"><div><h2 id="l-app-h">برنامه اندروید حفظ تدبری</h2><p class="lsub">همه چیز بدون اینترنت روی گوشی: تلاوت‌ها، ترجمه‌ها و درس‌ها را ذخیره کنید. حساب شما در سایت و برنامه یکی است.</p></div>
+    <a class="lh-up-btn" href="${RATE_URL}" target="_blank" rel="noopener">دریافت از کافه‌بازار</a></div></section>
+  <footer class="sfoot"><div class="sf-bottom"><span>© ${FA(jd(today()).y)} حفظ تدبری</span><span><a href="privacy.html">حریم خصوصی</a></span></div></footer>`;
 }
 async function acctAfterLogin(box) {
   sync.expired = false; sync.msg = "";
@@ -5288,6 +5467,7 @@ mushafPage = 1;
 if (window.__oldWebView) throw new Error("old webview");
 applySettings();
 purgeNoMedia();
+siteChrome();
 render();
 // Splash: stays at least ~1.6 s after the app starts, or until tapped; again when coming back after 10+ minutes away
 const splash = {el: document.getElementById("splash"), t0: performance.now(), away: 0};
@@ -5302,7 +5482,8 @@ function showSplash() {
   [...el.children].forEach(c => { c.style.animation = "none"; void c.offsetWidth; c.style.animation = ""; });
   splash.t0 = performance.now(); hideSplash(1300);
 }
-if (splash.el) {
+if (splash.el && IS_SITE) splash.el.hidden = true;       // a website opens straight to its page; the splash is for the app
+else if (splash.el) {
   splash.el.addEventListener("click", () => hideSplash(0));
   hideSplash();
   document.addEventListener("visibilitychange", () => {
