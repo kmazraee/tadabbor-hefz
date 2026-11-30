@@ -697,13 +697,54 @@ select,input[type=text],input[type=search],input[type=tel],textarea{border:none;
   html.site .qtool{flex-direction:row;min-height:56px;justify-content:flex-start;padding-inline:14px;gap:10px;font-size:14px}
   html.site .qtool:hover{background:var(--tonal)}
   html.site .sfind{flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px 16px}
-  html.site .sq{width:min(380px,100%)}
+  html.site .sfind .sq{width:min(380px,100%)}
   html.site .sfind .legend{margin-inline-start:auto}
   html.site .slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;background:none;padding:0}
-  html.site .sitem{background:var(--surface);border:1px solid var(--line);border-radius:20px;min-height:84px;padding:14px 16px}
-  html.site .sitem::before{display:none}
-  html.site .sitem:hover{background:var(--surface);border-color:var(--lapis);box-shadow:0 6px 20px rgba(0,0,0,.07);transform:translateY(-1px)}
-  html.site .sitem{transition:border-color .12s,box-shadow .12s,transform .12s}
+  html.site .slist .sitem{background:var(--surface);border:1px solid var(--line);border-radius:20px;min-height:84px;padding:14px 16px}
+  html.site .slist .sitem::before{display:none}
+  html.site .slist .sitem:hover{background:var(--surface);border-color:var(--lapis);box-shadow:0 6px 20px rgba(0,0,0,.07);transform:translateY(-1px)}
+  html.site .slist .sitem{transition:border-color .12s,box-shadow .12s,transform .12s}
+}
+/* «رفتن به» sheet in the mushaf: fixed top (bookmark, tabs, search), scrolling list below */
+.gonav .gtop{display:flex;flex-direction:column;gap:10px;padding:12px 16px 10px;background:var(--paper);flex:none}
+.gonav .gtop [hidden],.gonav .gbody [hidden]{display:none!important}
+.gonav .gbody{padding:4px 10px calc(16px + env(safe-area-inset-bottom,0px));gap:6px;overscroll-behavior:contain}
+.gonav .sq{background:var(--surface);min-height:48px}
+.gonav .sq input{min-height:44px}
+.gresume{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:18px;background:var(--gold-soft);color:var(--ink);text-align:start;min-height:56px}
+.gresume .gri{font-size:20px}
+.gresume b{display:block;font-size:14.5px}
+.gresume small{display:block;font-size:12.5px;color:var(--muted)}
+.glist{display:flex;flex-direction:column;background:var(--surface);border-radius:22px;padding:4px}
+.glist .sitem{min-height:64px;padding:8px 10px;column-gap:12px;grid-template-columns:42px minmax(0,1fr) auto}
+.glist .sitem+.sitem::before{inset-inline:66px 12px}
+.glist .sar{font-size:20px}
+.glist .sitem.cur{background:var(--lapis-soft)}
+.glist .sitem.cur::before,.glist .sitem.cur+.sitem::before{opacity:0}
+.glist .sitem.cur .sno{color:var(--on-lapis)}
+.glist .sitem.cur .sno::before,.glist .sitem.cur .sno::after{background:var(--lapis);border-color:var(--lapis)}
+.glist .sitem.cur .stype{background:var(--surface)}
+.gcur{font-size:11px;font-weight:700;color:var(--lapis);background:var(--surface);border-radius:99px;padding:0 8px;line-height:20px}
+.gjuz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 6px}
+.gj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:72px;padding:8px 4px;border-radius:18px;background:var(--surface);color:var(--ink);line-height:1.5}
+.gj b{font-size:20px;color:var(--lapis);font-weight:800}
+.gj small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gj:active,.gj:hover{background:var(--tonal)}
+.gj.cur{background:var(--lapis);color:var(--on-lapis)}
+.gj.cur b,.gj.cur small{color:inherit}
+.gpage{display:flex;flex-direction:column;gap:10px;padding:8px 6px}
+.gpin{display:flex;gap:8px}
+.gpin input{flex:1;min-width:0;font-size:20px;text-align:center;background:var(--surface)!important;font-weight:700}
+.gpin .btn-main{min-width:96px}
+.gmap{align-self:center;margin-top:6px}
+@media (min-width:900px){
+  html.site .gonav .gtop{padding:16px 26px 12px}
+  html.site .gonav .gbody{padding:6px 20px 20px}
+  html.site .gonav .glist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+  html.site .gonav .glist .sitem::before{display:none}
+  html.site .gonav .glist .snone{grid-column:1/-1}
+  html.site .gonav .gjuz{grid-template-columns:repeat(6,minmax(0,1fr))}
+  html.site .gonav .subnav{max-width:none}
 }
 /* ===== Website look (html.site = a normal browser tab; html.appui = Android app or installed web app) =====
    Phone-width browsers keep the app layout above; from 900px the site gets a top header, wide columns, modal dialogs and a footer. */
@@ -2173,23 +2214,51 @@ function muPop(step) {
 }
 function muPopOut(e) { const p = document.getElementById("mu-pop"); if (p && !p.contains(e.target)) { closeMuPop(); if (!e.target.closest("#mu-play")) return; e.stopPropagation(); } }
 function closeMuPop() { const p = document.getElementById("mu-pop"); if (p) p.remove(); document.removeEventListener("click", muPopOut, true); }
-// «رفتن به»: surah, juz or page, and the reading bookmark
+// «رفتن به»: surah, juz or page, and the reading bookmark. One sheet with three tabs; the surah tab is a searchable list
+let goSeg = "s";
 function openMuNav() {
   const inf = pageInfo(mushafPage), r = readMark();
-  const box = sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="رفتن به">
+  const segs = [["s", "سوره"], ["j", "جزء"], ["p", "صفحه"]];
+  const sRow = x => { const ar = AR_NAMES[x.n - 1] || "", med = x.type === "medinan", cur = inf.sn === x.n;
+    return `<button class="sitem gs${cur ? " cur" : ""}" data-gs="${x.n}" data-n="${x.n}" data-q="${esc(normSurah(`${x.name} ${ar} ${ar.replace(/^ال/, "")}`))}"${cur ? ` aria-current="true"` : ""}>
+      <span class="sno num" aria-hidden="true"><span>${FA(x.n)}</span></span>
+      <span class="sbody"><span class="snm"><b>${x.name}</b>${cur ? `<span class="gcur">صفحه فعلی</span>` : ""}</span>
+        <span class="smeta num"><span class="stype ${med ? "md" : "mk"}">${med ? "مدنی" : "مکی"}</span><span class="snums">${FA(x.total)} آیه${SEP}صفحه ${FA(pageOfSurah(x.n))}</span></span></span>
+      <span class="sar" lang="ar" aria-hidden="true">${ar}</span></button>`; };
+  const jTile = j => { const [sn, ay] = ayahAt(RUB[(j - 1) * 8]), cur = inf.juz === j;
+    return `<button class="gj${cur ? " cur" : ""}" data-gj="${j}"${cur ? ` aria-current="true"` : ""}><b class="num">${FA(j)}</b><small>${S[sn].name}${ay > 1 ? " " + FA(ay) : ""}</small></button>`; };
+  const box = sheet(`<div class="sheet gonav" role="dialog" aria-modal="true" aria-label="رفتن به">
     <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>رفتن به</h2></header>
-    <div class="body">
-      <div class="field"><label class="small" for="go-s">سوره</label><select id="go-s">${DATA.surahs.map(x => `<option value="${x.n}" ${inf.sn === x.n ? "selected" : ""}>${FA(x.n)}. ${x.name}</option>`).join("")}</select></div>
-      <div class="pl-two">
-        <div class="field"><label class="small" for="go-j">جزء</label><select id="go-j">${range(1, 30).map(j => `<option value="${j}" ${inf.juz === j ? "selected" : ""}>جزء ${FA(j)}</option>`).join("")}</select></div>
-        <div class="field"><label class="small" for="go-p">صفحه (۱ تا ۶۰۴)</label><div class="row" style="flex-wrap:nowrap;gap:6px"><input id="go-p" type="text" inputmode="numeric" value="${FA(mushafPage)}" style="min-width:0;flex:1"><button class="small btn-main" id="go-pb">برو</button></div></div>
+    <div class="gtop">
+      ${r ? `<button class="gresume" id="go-rm"><span class="gri" aria-hidden="true">🔖</span><span><b>ادامه خواندن</b><small class="num">سوره ${S[r[0]].name}${SEP}آیه ${FA(r[1])}${SEP}صفحه ${FA(S[r[0]].vp[r[1] - 1])}</small></span></button>` : ""}
+      <div class="subnav" role="tablist" aria-label="رفتن با">${segs.map(([k, l]) => `<button role="tab" data-gseg="${k}" aria-selected="${goSeg === k}"${goSeg === k ? ` aria-current="page"` : ""}>${l}</button>`).join("")}</div>
+      <label class="sq" data-gpane="s"><span aria-hidden="true">${ICON_SEARCH}</span><input type="search" id="go-q" placeholder="نام یا شماره سوره" autocomplete="off" aria-label="پیدا کردن سوره با نام یا شماره"></label>
+    </div>
+    <div class="body gbody">
+      <div class="glist" data-gpane="s">${DATA.surahs.map(sRow).join("")}<p class="snone small muted" hidden>سوره‌ای با این نام یا شماره پیدا نشد.</p></div>
+      <div class="gjuz" data-gpane="j">${range(1, 30).map(jTile).join("")}</div>
+      <div class="gpage" data-gpane="p">
+        <label class="small muted" for="go-p">شماره صفحه مصحف (۱ تا ۶۰۴)</label>
+        <div class="gpin"><input id="go-p" type="text" inputmode="numeric" value="${FA(mushafPage)}" class="num"><button class="btn-main" id="go-pb">برو</button></div>
+        <p class="small muted num">الان در صفحه ${FA(mushafPage)}، سوره ${S[inf.sn].name}، جزء ${FA(inf.juz)} هستید.</p>
       </div>
-      ${r ? `<button id="go-rm">🔖 ادامه خواندن: سوره ${S[r[0]].name} · آیه ${FA(r[1])} · صفحه ${FA(S[r[0]].vp[r[1] - 1])}</button>` : ""}
-      <button id="go-map">فهرست سوره‌ها و سیاق‌ها</button>
+      <button class="small btn-ghost gmap" id="go-map" data-gpane="s">فهرست کامل سوره‌ها و سیاق‌ها ‹</button>
     </div></div>`);
   const done = p => { box.innerHTML = ""; if (p === mushafPage) render(); else muGo(p); };
-  box.querySelector("#go-s").addEventListener("change", e => done(pageOfSurah(+e.target.value)));
-  box.querySelector("#go-j").addEventListener("change", e => done(juzPage(+e.target.value)));
+  const panes = [...box.querySelectorAll("[data-gpane]")], list = box.querySelector(".glist"), q = box.querySelector("#go-q");
+  const show = k => { goSeg = k; panes.forEach(x => { x.hidden = x.dataset.gpane !== k; });
+    box.querySelectorAll("[data-gseg]").forEach(b => { const on = b.dataset.gseg === k; b.setAttribute("aria-selected", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
+    box.querySelector(".gbody").scrollTop = 0;
+    const c = k === "s" ? list.querySelector(".cur") : k === "j" ? box.querySelector(".gj.cur") : null; if (c) c.scrollIntoView({block: "center"}); };
+  box.querySelectorAll("[data-gseg]").forEach(b => b.addEventListener("click", () => show(b.dataset.gseg)));
+  show(goSeg);
+  const rows = [...list.querySelectorAll(".sitem")], none = list.querySelector(".snone");
+  q.addEventListener("input", () => { const w = normSurah(q.value), num = /^\d+$/.test(w) ? +w : 0; let n = 0;
+    rows.forEach(el => { const ok = !w || (num ? +el.dataset.n === num || el.dataset.n.startsWith(w) : el.dataset.q.includes(w)); el.hidden = !ok; el.classList.toggle("first", ok && !n); if (ok) n++; });
+    none.hidden = n > 0; box.querySelector(".gbody").scrollTop = 0; });
+  q.addEventListener("keydown", e => { if (e.key === "Enter") { const f = rows.find(el => !el.hidden); if (f) done(pageOfSurah(+f.dataset.gs)); } });
+  rows.forEach(el => el.addEventListener("click", () => done(pageOfSurah(+el.dataset.gs))));
+  box.querySelectorAll("[data-gj]").forEach(el => el.addEventListener("click", () => done(juzPage(+el.dataset.gj))));
   const gp = () => { const n = parseInt(String(box.querySelector("#go-p").value).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10); if (n >= 1 && n <= 604) done(n); else toast("شماره صفحه باید بین ۱ تا ۶۰۴ باشد"); };
   box.querySelector("#go-pb").addEventListener("click", gp);
   box.querySelector("#go-p").addEventListener("keydown", e => { if (e.key === "Enter") gp(); });
