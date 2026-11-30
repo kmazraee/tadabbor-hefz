@@ -669,6 +669,106 @@ select,input[type=text],input[type=search],input[type=tel],textarea{border:none;
 .pseg button{border-radius:999px}
 .tchips{display:none}
 .miniprog{display:none}
+/* Surah list (Quran › سوره‌ها و سیاق‌ها) */
+.qtools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.qtool{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:78px;padding:10px 6px;border-radius:20px;background:var(--surface);color:var(--ink);font-size:13px;font-weight:600;line-height:1.4;text-align:center}
+.qtool .mi{width:36px;height:36px;border-radius:12px;background:var(--tonal);color:var(--lapis);display:grid;place-items:center}
+.qtool .mi svg{width:20px;height:20px}
+.qtool:active{background:var(--tonal)}
+.sfind{display:flex;flex-direction:column;gap:10px}
+.sq{display:flex;align-items:center;gap:10px;min-height:52px;padding-inline:18px;border-radius:28px;background:var(--surface);color:var(--muted)}
+.sq svg{width:20px;height:20px;flex:none}
+.sq input{flex:1;min-width:0;background:none!important;border:none;padding:0;min-height:48px;font:inherit;font-size:15px;color:var(--ink);outline:none}
+.sq:focus-within{box-shadow:0 0 0 2px var(--lapis)}
+.sfil{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.sfil button{min-height:38px;padding:6px 16px;white-space:nowrap;flex:none}
+.slist{display:flex;flex-direction:column;background:var(--surface);border-radius:24px;padding:6px;gap:2px}
+.sitem{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;column-gap:14px;width:100%;min-height:72px;padding:10px 12px;border-radius:18px;background:none;color:var(--ink);text-align:start;position:relative;transition:background .12s}
+.sitem+.sitem::before{content:"";position:absolute;top:-1px;inset-inline:72px 14px;border-top:1px solid var(--line)}
+.sitem:hover,.sitem:focus-visible{background:var(--tonal)}
+.sitem:active{background:var(--tonal2)}
+.sitem:hover::before,.sitem:hover+.sitem::before,.sitem:focus-visible::before,.sitem:focus-visible+.sitem::before{opacity:0}
+.sitem[hidden]{display:none}
+.sitem.first::before{display:none}
+.sno{position:relative;width:42px;height:42px;display:grid;place-items:center;color:var(--lapis);font-weight:800;font-size:13.5px}
+.sno::before,.sno::after{content:"";position:absolute;inset:5px;border-radius:9px;background:var(--tonal);border:1.5px solid color-mix(in srgb,var(--lapis) 28%,transparent)}
+.sno::after{transform:rotate(45deg)}
+.sno span{position:relative;z-index:1}
+.sitem.on .sno{color:var(--on-lapis)}
+.sitem.on .sno::before,.sitem.on .sno::after{background:var(--lapis);border-color:var(--lapis)}
+.sbody{display:flex;flex-direction:column;gap:3px;min-width:0}
+.snm{display:flex;align-items:center;gap:6px;font-size:16px;line-height:1.5}
+.snm b{font-weight:700}
+.slock{display:inline-flex;color:var(--muted);opacity:.5}
+.slock svg{width:14px;height:14px}
+.smeta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);line-height:1.5}
+.stype{font-size:11px;font-weight:700;padding:0 8px;border-radius:99px;line-height:20px}
+.stype.mk{background:var(--gold-soft);color:var(--gold)}
+.stype.md{background:var(--lapis-soft);color:var(--lapis)}
+.smeta .sep,.sprog .sep{display:inline-block;width:3px;height:3px;border-radius:50%;background:currentColor;opacity:.55;font-size:0;vertical-align:middle;margin-inline:6px}
+.snums{white-space:nowrap}
+.sprog{display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:11.5px;color:var(--muted)}
+.sprog .siyaq-strip{gap:2px}
+.sprog .siyaq-strip span{height:6px;border-radius:3px}
+.sar{font-family:var(--f-q);font-size:22px;line-height:1.6;color:var(--lapis);white-space:nowrap;padding-inline-start:4px}
+.snone{text-align:center;padding:24px 12px}
+.slist~.tag-test{font-size:11.5px}
+@media (max-width:360px){.sar{font-size:18px}.sitem{column-gap:10px;padding-inline:8px}}
+@media (min-width:900px){
+  html.site main[data-tab="map"]{max-width:1200px}
+  html.site .qtools{grid-template-columns:repeat(3,minmax(0,220px))}
+  html.site .qtool{flex-direction:row;min-height:56px;justify-content:flex-start;padding-inline:14px;gap:10px;font-size:14px}
+  html.site .qtool:hover{background:var(--tonal)}
+  html.site .sfind{flex-direction:row;align-items:center;flex-wrap:wrap;gap:12px 16px}
+  html.site .sfind .sq{width:min(380px,100%)}
+  html.site .sfind .legend{margin-inline-start:auto}
+  html.site .slist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px;background:none;padding:0}
+  html.site .slist .sitem{background:var(--surface);border:1px solid var(--line);border-radius:20px;min-height:84px;padding:14px 16px}
+  html.site .slist .sitem::before{display:none}
+  html.site .slist .sitem:hover{background:var(--surface);border-color:var(--lapis);box-shadow:0 6px 20px rgba(0,0,0,.07);transform:translateY(-1px)}
+  html.site .slist .sitem{transition:border-color .12s,box-shadow .12s,transform .12s}
+}
+/* «رفتن به» sheet in the mushaf: fixed top (bookmark, tabs, search), scrolling list below */
+.gonav .gtop{display:flex;flex-direction:column;gap:10px;padding:12px 16px 10px;background:var(--paper);flex:none}
+.gonav .gtop [hidden],.gonav .gbody [hidden]{display:none!important}
+.gonav .gbody{padding:4px 10px calc(16px + env(safe-area-inset-bottom,0px));gap:6px;overscroll-behavior:contain}
+.gonav .sq{background:var(--surface);min-height:48px}
+.gonav .sq input{min-height:44px}
+.gresume{display:flex;align-items:center;gap:12px;width:100%;padding:10px 14px;border-radius:18px;background:var(--gold-soft);color:var(--ink);text-align:start;min-height:56px}
+.gresume .gri{font-size:20px}
+.gresume b{display:block;font-size:14.5px}
+.gresume small{display:block;font-size:12.5px;color:var(--muted)}
+.glist{display:flex;flex-direction:column;background:var(--surface);border-radius:22px;padding:4px}
+.glist .sitem{min-height:64px;padding:8px 10px;column-gap:12px;grid-template-columns:42px minmax(0,1fr) auto}
+.glist .sitem+.sitem::before{inset-inline:66px 12px}
+.glist .sar{font-size:20px}
+.glist .sitem.cur{background:var(--lapis-soft)}
+.glist .sitem.cur::before,.glist .sitem.cur+.sitem::before{opacity:0}
+.glist .sitem.cur .sno{color:var(--on-lapis)}
+.glist .sitem.cur .sno::before,.glist .sitem.cur .sno::after{background:var(--lapis);border-color:var(--lapis)}
+.glist .sitem.cur .stype{background:var(--surface)}
+.gcur{font-size:11px;font-weight:700;color:var(--lapis);background:var(--surface);border-radius:99px;padding:0 8px;line-height:20px}
+.gjuz{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:4px 6px}
+.gj{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:72px;padding:8px 4px;border-radius:18px;background:var(--surface);color:var(--ink);line-height:1.5}
+.gj b{font-size:20px;color:var(--lapis);font-weight:800}
+.gj small{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gj:active,.gj:hover{background:var(--tonal)}
+.gj.cur{background:var(--lapis);color:var(--on-lapis)}
+.gj.cur b,.gj.cur small{color:inherit}
+.gpage{display:flex;flex-direction:column;gap:10px;padding:8px 6px}
+.gpin{display:flex;gap:8px}
+.gpin input{flex:1;min-width:0;font-size:20px;text-align:center;background:var(--surface)!important;font-weight:700}
+.gpin .btn-main{min-width:96px}
+.gmap{align-self:center;margin-top:6px}
+@media (min-width:900px){
+  html.site .gonav .gtop{padding:16px 26px 12px}
+  html.site .gonav .gbody{padding:6px 20px 20px}
+  html.site .gonav .glist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 8px}
+  html.site .gonav .glist .sitem::before{display:none}
+  html.site .gonav .glist .snone{grid-column:1/-1}
+  html.site .gonav .gjuz{grid-template-columns:repeat(6,minmax(0,1fr))}
+  html.site .gonav .subnav{max-width:none}
+}
 /* ===== Website look (html.site = a normal browser tab; html.appui = Android app or installed web app) =====
    Phone-width browsers keep the app layout above; from 900px the site gets a top header, wide columns, modal dialogs and a footer. */
 .sbrand,.smore,.sacts,.sfoot,.tabs .sbrand,.tabs .smore{display:none}
@@ -1792,6 +1892,7 @@ function render() {
   v.querySelectorAll("[data-vocab]").forEach(el => el.addEventListener("click", () => openVocab()));
   v.querySelectorAll("[data-drill]").forEach(el => el.addEventListener("click", () => openDrill(weakOpen().slice(0, 10).map(x => x.vk), 0)));
   if (tab === "mushaf") wireMushaf(v);
+  if (tab === "map") wireMap(v);
   v.querySelectorAll("[data-goto]").forEach(el => el.addEventListener("click", () => { tab = el.dataset.goto; render(); window.scrollTo(0, 0); }));
   v.querySelectorAll("details[data-fold]").forEach(d => d.addEventListener("toggle", () => { homeOpen[d.dataset.fold] = d.open; }));
   v.querySelectorAll("[data-pseg]").forEach(el => el.addEventListener("click", () => { prog.seg = el.dataset.pseg; prog.pick = null; render(); }));
@@ -1919,11 +2020,55 @@ function home() {
 }
 const siyaqButton = (x, mode) => `<button class="siyaq-item" data-start="${x.k}" data-mode="${mode}" style="--c:${COLORS[status(x.k)]}"><span class="stripe"></span><span><b>${x.s.name}</b> · ${esc(title(x.s, x.q))}<br><span class="small muted">آیات ${FA(x.q.s)} تا ${FA(x.q.e)}</span>${isMem(x.k) ? " " + masteryChip(x.k) : ""}</span><span class="small muted">${FA(ayahCount(x.q))} آیه</span></button>`;
 
+// Surah list (Quran section): search by name or number, filter chips, one tidy row per surah
+const AR_NAMES = "الفاتحة|البقرة|آل عمران|النساء|المائدة|الأنعام|الأعراف|الأنفال|التوبة|يونس|هود|يوسف|الرعد|إبراهيم|الحجر|النحل|الإسراء|الكهف|مريم|طه|الأنبياء|الحج|المؤمنون|النور|الفرقان|الشعراء|النمل|القصص|العنكبوت|الروم|لقمان|السجدة|الأحزاب|سبأ|فاطر|يس|الصافات|ص|الزمر|غافر|فصلت|الشورى|الزخرف|الدخان|الجاثية|الأحقاف|محمد|الفتح|الحجرات|ق|الذاريات|الطور|النجم|القمر|الرحمن|الواقعة|الحديد|المجادلة|الحشر|الممتحنة|الصف|الجمعة|المنافقون|التغابن|الطلاق|التحريم|الملك|القلم|الحاقة|المعارج|نوح|الجن|المزمل|المدثر|القيامة|الإنسان|المرسلات|النبأ|النازعات|عبس|التكوير|الانفطار|المطففين|الانشقاق|البروج|الطارق|الأعلى|الغاشية|الفجر|البلد|الشمس|الليل|الضحى|الشرح|التين|العلق|القدر|البينة|الزلزلة|العاديات|القارعة|التكاثر|العصر|الهمزة|الفيل|قريش|الماعون|الكوثر|الكافرون|النصر|المسد|الإخلاص|الفلق|الناس".split("|");
+const MAP_FILTERS = [["all", "همه"], ["started", "شروع‌شده"], ["meccan", "مکی"], ["medinan", "مدنی"]];
+const mapF = {q: "", k: "all"};
+const normSurah = x => String(x).replace(/[ً-ٰٟۖ-ۭـ]/g, "").replace(/[يى]/g, "ی").replace(/ك/g, "ک").replace(/ة/g, "ه").replace(/[أإآٱ]/g, "ا").replace(/ؤ/g, "و")
+  .replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\s+/g, " ").trim();
+const SEP = `<span class="sep" aria-hidden="true"> · </span>`;    // a dot that cannot be mistaken for the Persian zero
+const surahStarted = s => s.siyaqs.some(q => status(key(s.n, q.n)) !== "new" || isTad(key(s.n, q.n)));
+function surahItem(s) {
+  const ar = AR_NAMES[s.n - 1] || "", started = surahStarted(s), p = started ? surahProgress(s.n) : null, med = s.type === "medinan";
+  const nm = normSurah(`${s.name} ${ar} ${ar.replace(/^ال/, "")}`);
+  return `<button class="sitem${started ? " on" : ""}" data-open="${s.n}" data-n="${s.n}" data-q="${esc(nm)}" data-k="${med ? "medinan" : "meccan"}${started ? " started" : ""}">
+    <span class="sno num" aria-hidden="true"><span>${FA(s.n)}</span></span>
+    <span class="sbody"><span class="snm"><b>${s.name}</b>${surahOpen(s.n) ? "" : `<span class="slock" aria-label="تدبر هنوز قفل است">${ICON_LOCK}</span>`}</span>
+      <span class="smeta num"><span class="stype ${med ? "md" : "mk"}">${med ? "مدنی" : "مکی"}</span><span class="snums">${[FA(s.total) + " آیه", s.fasls ? FA(s.fasls.length) + " فصل" : "", FA(s.siyaqs.length) + " سیاق"].filter(Boolean).join(SEP)}</span></span>
+      ${started ? `<span class="sprog">${strip(s)}<span class="num">تدبر ${pct(p.tad)}${SEP}حفظ ${pct(p.mem)}</span></span>` : ""}</span>
+    <span class="sar" lang="ar" aria-hidden="true">${ar}</span></button>`;
+}
 function map() {
-  return `${topBar(`<h1>قرآن</h1>`)}${quranNav()}${quranTools()}${tipCard("map")}${legend()}${testNote.replace("مرز سیاق‌ها بر اساس", "مرز سیاق‌های سوره‌هایی که اسلاید مؤسسه ندارند بر اساس")}
-  <section class="card" style="gap:0;padding-block:4px">
-  ${DATA.surahs.map(s => `<button class="surah-row" data-open="${s.n}"><span class="idx num">${FA(s.n)}</span><span style="display:flex;flex-direction:column;gap:6px;min-width:0"><span class="nm"><span>${s.name}${surahOpen(s.n) ? "" : ` <span class="muted" aria-label="قفل">${ICON_LOCK}</span>`}</span><span class="small muted num">${s.fasls ? FA(s.fasls.length) + " فصل · " : ""}${FA(s.siyaqs.length)} سیاق · ${FA(s.total)} آیه</span></span>${strip(s)}</span></button>`).join("")}
-  </section>`;
+  const g = menuGroups().find(x => x.sec === "quran"), anyStarted = DATA.surahs.some(surahStarted);
+  if (!anyStarted && mapF.k === "started") mapF.k = "all";
+  return `${topBar(`<h1>قرآن</h1>`)}${quranNav()}
+  <nav class="qtools" aria-label="ابزارهای قرآن">${g.items.filter(x => !x.id).map(x => `<button class="qtool" data-feat="${x.k}"><span class="mi">${x.ic}</span><span>${x.l}</span></button>`).join("")}</nav>
+  ${tipCard("map")}
+  <div class="sfind">
+    <label class="sq"><span aria-hidden="true">${ICON_SEARCH}</span><input type="search" id="sq" placeholder="نام یا شماره سوره" value="${esc(mapF.q)}" autocomplete="off" aria-label="پیدا کردن سوره با نام یا شماره"></label>
+    <div class="chips sfil" role="group" aria-label="فیلتر سوره‌ها">${MAP_FILTERS.filter(f => f[0] !== "started" || anyStarted).map(([k, l]) => `<button class="small" data-sf="${k}" aria-pressed="${mapF.k === k}">${l}</button>`).join("")}</div>
+    ${anyStarted ? legend() : ""}
+  </div>
+  <section class="slist" aria-label="فهرست ۱۱۴ سوره">${DATA.surahs.map(surahItem).join("")}</section>
+  <p class="snone small muted" hidden>سوره‌ای با این نام یا شماره پیدا نشد.</p>
+  ${testNote.replace("مرز سیاق‌ها بر اساس", "مرز سیاق‌های سوره‌هایی که اسلاید مؤسسه ندارند بر اساس")}`;
+}
+function wireMap(v) {
+  const q = v.querySelector("#sq"), items = [...v.querySelectorAll(".sitem")], none = v.querySelector(".snone");
+  if (!q) return;
+  const apply = () => {
+    const w = normSurah(mapF.q), num = /^\d+$/.test(w) ? +w : 0; let n = 0;
+    items.forEach(el => {
+      const ok = (mapF.k === "all" || el.dataset.k.split(" ").includes(mapF.k)) && (!w || (num ? +el.dataset.n === num || el.dataset.n.startsWith(w) : el.dataset.q.includes(w)));
+      el.hidden = !ok; el.classList.toggle("first", ok && !n); if (ok) n++;
+    });
+    none.hidden = n > 0;
+  };
+  q.addEventListener("input", () => { mapF.q = q.value; apply(); });
+  q.addEventListener("keydown", e => { if (e.key === "Enter") { const f = items.find(el => !el.hidden); if (f) openSurah(+f.dataset.open); } });
+  v.querySelectorAll("[data-sf]").forEach(b => b.addEventListener("click", () => {
+    mapF.k = b.dataset.sf; v.querySelectorAll("[data-sf]").forEach(x => x.setAttribute("aria-pressed", x === b)); apply(); }));
+  apply();
 }
 
 function review() {
@@ -2157,23 +2302,51 @@ function muPop(step) {
 }
 function muPopOut(e) { const p = document.getElementById("mu-pop"); if (p && !p.contains(e.target)) { closeMuPop(); if (!e.target.closest("#mu-play")) return; e.stopPropagation(); } }
 function closeMuPop() { const p = document.getElementById("mu-pop"); if (p) p.remove(); document.removeEventListener("click", muPopOut, true); }
-// «رفتن به»: surah, juz or page, and the reading bookmark
+// «رفتن به»: surah, juz or page, and the reading bookmark. One sheet with three tabs; the surah tab is a searchable list
+let goSeg = "s";
 function openMuNav() {
   const inf = pageInfo(mushafPage), r = readMark();
-  const box = sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="رفتن به">
+  const segs = [["s", "سوره"], ["j", "جزء"], ["p", "صفحه"]];
+  const sRow = x => { const ar = AR_NAMES[x.n - 1] || "", med = x.type === "medinan", cur = inf.sn === x.n;
+    return `<button class="sitem gs${cur ? " cur" : ""}" data-gs="${x.n}" data-n="${x.n}" data-q="${esc(normSurah(`${x.name} ${ar} ${ar.replace(/^ال/, "")}`))}"${cur ? ` aria-current="true"` : ""}>
+      <span class="sno num" aria-hidden="true"><span>${FA(x.n)}</span></span>
+      <span class="sbody"><span class="snm"><b>${x.name}</b>${cur ? `<span class="gcur">صفحه فعلی</span>` : ""}</span>
+        <span class="smeta num"><span class="stype ${med ? "md" : "mk"}">${med ? "مدنی" : "مکی"}</span><span class="snums">${FA(x.total)} آیه${SEP}صفحه ${FA(pageOfSurah(x.n))}</span></span></span>
+      <span class="sar" lang="ar" aria-hidden="true">${ar}</span></button>`; };
+  const jTile = j => { const [sn, ay] = ayahAt(RUB[(j - 1) * 8]), cur = inf.juz === j;
+    return `<button class="gj${cur ? " cur" : ""}" data-gj="${j}"${cur ? ` aria-current="true"` : ""}><b class="num">${FA(j)}</b><small>${S[sn].name}${ay > 1 ? " " + FA(ay) : ""}</small></button>`; };
+  const box = sheet(`<div class="sheet gonav" role="dialog" aria-modal="true" aria-label="رفتن به">
     <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>رفتن به</h2></header>
-    <div class="body">
-      <div class="field"><label class="small" for="go-s">سوره</label><select id="go-s">${DATA.surahs.map(x => `<option value="${x.n}" ${inf.sn === x.n ? "selected" : ""}>${FA(x.n)}. ${x.name}</option>`).join("")}</select></div>
-      <div class="pl-two">
-        <div class="field"><label class="small" for="go-j">جزء</label><select id="go-j">${range(1, 30).map(j => `<option value="${j}" ${inf.juz === j ? "selected" : ""}>جزء ${FA(j)}</option>`).join("")}</select></div>
-        <div class="field"><label class="small" for="go-p">صفحه (۱ تا ۶۰۴)</label><div class="row" style="flex-wrap:nowrap;gap:6px"><input id="go-p" type="text" inputmode="numeric" value="${FA(mushafPage)}" style="min-width:0;flex:1"><button class="small btn-main" id="go-pb">برو</button></div></div>
+    <div class="gtop">
+      ${r ? `<button class="gresume" id="go-rm"><span class="gri" aria-hidden="true">🔖</span><span><b>ادامه خواندن</b><small class="num">سوره ${S[r[0]].name}${SEP}آیه ${FA(r[1])}${SEP}صفحه ${FA(S[r[0]].vp[r[1] - 1])}</small></span></button>` : ""}
+      <div class="subnav" role="tablist" aria-label="رفتن با">${segs.map(([k, l]) => `<button role="tab" data-gseg="${k}" aria-selected="${goSeg === k}"${goSeg === k ? ` aria-current="page"` : ""}>${l}</button>`).join("")}</div>
+      <label class="sq" data-gpane="s"><span aria-hidden="true">${ICON_SEARCH}</span><input type="search" id="go-q" placeholder="نام یا شماره سوره" autocomplete="off" aria-label="پیدا کردن سوره با نام یا شماره"></label>
+    </div>
+    <div class="body gbody">
+      <div class="glist" data-gpane="s">${DATA.surahs.map(sRow).join("")}<p class="snone small muted" hidden>سوره‌ای با این نام یا شماره پیدا نشد.</p></div>
+      <div class="gjuz" data-gpane="j">${range(1, 30).map(jTile).join("")}</div>
+      <div class="gpage" data-gpane="p">
+        <label class="small muted" for="go-p">شماره صفحه مصحف (۱ تا ۶۰۴)</label>
+        <div class="gpin"><input id="go-p" type="text" inputmode="numeric" value="${FA(mushafPage)}" class="num"><button class="btn-main" id="go-pb">برو</button></div>
+        <p class="small muted num">الان در صفحه ${FA(mushafPage)}، سوره ${S[inf.sn].name}، جزء ${FA(inf.juz)} هستید.</p>
       </div>
-      ${r ? `<button id="go-rm">🔖 ادامه خواندن: سوره ${S[r[0]].name} · آیه ${FA(r[1])} · صفحه ${FA(S[r[0]].vp[r[1] - 1])}</button>` : ""}
-      <button id="go-map">فهرست سوره‌ها و سیاق‌ها</button>
+      <button class="small btn-ghost gmap" id="go-map" data-gpane="s">فهرست کامل سوره‌ها و سیاق‌ها ‹</button>
     </div></div>`);
   const done = p => { box.innerHTML = ""; if (p === mushafPage) render(); else muGo(p); };
-  box.querySelector("#go-s").addEventListener("change", e => done(pageOfSurah(+e.target.value)));
-  box.querySelector("#go-j").addEventListener("change", e => done(juzPage(+e.target.value)));
+  const panes = [...box.querySelectorAll("[data-gpane]")], list = box.querySelector(".glist"), q = box.querySelector("#go-q");
+  const show = k => { goSeg = k; panes.forEach(x => { x.hidden = x.dataset.gpane !== k; });
+    box.querySelectorAll("[data-gseg]").forEach(b => { const on = b.dataset.gseg === k; b.setAttribute("aria-selected", on); on ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"); });
+    box.querySelector(".gbody").scrollTop = 0;
+    const c = k === "s" ? list.querySelector(".cur") : k === "j" ? box.querySelector(".gj.cur") : null; if (c) c.scrollIntoView({block: "center"}); };
+  box.querySelectorAll("[data-gseg]").forEach(b => b.addEventListener("click", () => show(b.dataset.gseg)));
+  show(goSeg);
+  const rows = [...list.querySelectorAll(".sitem")], none = list.querySelector(".snone");
+  q.addEventListener("input", () => { const w = normSurah(q.value), num = /^\d+$/.test(w) ? +w : 0; let n = 0;
+    rows.forEach(el => { const ok = !w || (num ? +el.dataset.n === num || el.dataset.n.startsWith(w) : el.dataset.q.includes(w)); el.hidden = !ok; el.classList.toggle("first", ok && !n); if (ok) n++; });
+    none.hidden = n > 0; box.querySelector(".gbody").scrollTop = 0; });
+  q.addEventListener("keydown", e => { if (e.key === "Enter") { const f = rows.find(el => !el.hidden); if (f) done(pageOfSurah(+f.dataset.gs)); } });
+  rows.forEach(el => el.addEventListener("click", () => done(pageOfSurah(+el.dataset.gs))));
+  box.querySelectorAll("[data-gj]").forEach(el => el.addEventListener("click", () => done(juzPage(+el.dataset.gj))));
   const gp = () => { const n = parseInt(String(box.querySelector("#go-p").value).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)), 10); if (n >= 1 && n <= 604) done(n); else toast("شماره صفحه باید بین ۱ تا ۶۰۴ باشد"); };
   box.querySelector("#go-pb").addEventListener("click", gp);
   box.querySelector("#go-p").addEventListener("keydown", e => { if (e.key === "Enter") gp(); });
@@ -4421,7 +4594,7 @@ function openLessonLibrary() {
 const TIPS = {
   home: "داشبورد هر روز «قدم بعدی» شما را نشان می‌دهد. اگر «برنامه روزانه» را تنظیم کنید، کارهای همان روز به اندازه وقتتان چیده می‌شود.",
   mushaf: "روی هر کلمه بزنید تا معنا، ریشه، تفسیر، آیات مشابه و ترتیل آن را ببینید. با یک لمس روی فضای خالی صفحه، پخش‌کننده و منوی پایین ظاهر می‌شوند. نام سوره بالای صفحه برای رفتن به سوره، جزء یا صفحه دیگر است و دکمه ⋮ بقیه ابزارها را دارد.",
-  map: "هر نوار یک سوره است و هر تکه آن یک سیاق. رنگ‌ها وضعیت حفظ را نشان می‌دهند؛ روی سوره بزنید تا اطلاعات و پیشرفت چهارمرحله‌ای آن را ببینید.",
+  map: "سوره را با نام یا شماره‌اش پیدا کنید. زیر هر سوره‌ای که شروع کرده‌اید، نواری هست که هر تکه‌اش یک سیاق است و رنگش وضعیت حفظ آن را نشان می‌دهد. روی سوره بزنید تا اطلاعات و پیشرفت چهارمرحله‌ای آن را ببینید.",
   me: "خلاصه پیشرفت، دفترها، کلاس، دانلودها و تنظیمات اینجاست. اگر امکانی را پیدا نمی‌کنید، اسمش را در کادر «دنبال چه امکانی هستید؟» بنویسید.",
   review: "اول مرورهای حفظ و تدبر امروز آمده؛ بعد آزمون‌ها، دفتر اشتباهات و لغت‌نامه. دفتر تدبر و کارنامه هفته در بخش «من» است.",
   path: "مسیر قدم‌به‌قدم است. هدف، نشان‌ها، کتاب‌ها و کلاس هم در همین صفحه است."
