@@ -991,7 +991,7 @@ function jsonOf(url) {
   }
   return fetch(url).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); });
 }
-const VERSION = "0.18.4";
+const VERSION = "0.18.5";
 const IS_APP = !!(window.Android && window.Android.qcfReady);
 // Website vs app: the Android app and the web copy installed on a device (home-screen PWA) keep the app look
 // (bottom bar, phone column, splash); a normal browser tab gets the website look (top header, wide columns, footer, landing).
