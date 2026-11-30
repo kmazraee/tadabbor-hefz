@@ -11,6 +11,9 @@ import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.Icon;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
@@ -43,6 +46,57 @@ public class MediaPlayback extends Service {
     private Bitmap art;
     private boolean foreground, everForeground;
 
+    // Audio focus: when another app needs the sound for a while (recording a voice message, a call, a voice
+    // assistant) the recitation pauses, and it goes on by itself once that app is done. A permanent loss
+    // (another player starts music) only pauses. Short sounds that only ask others to duck (notifications) are ignored.
+    private AudioManager am;
+    private AudioFocusRequest focusReq;
+    private boolean hasFocus, pausedByFocus;
+    private final AudioManager.OnAudioFocusChangeListener focusListener = change -> main.post(() -> {
+        switch (change) {
+            case AudioManager.AUDIOFOCUS_LOSS_TRANSIENT:
+                hasFocus = false;
+                if (pending != null && pending.optBoolean("playing")) { pausedByFocus = true; toPage("pause"); }
+                break;
+            case AudioManager.AUDIOFOCUS_LOSS:
+                hasFocus = false;
+                pausedByFocus = false;
+                if (pending != null && pending.optBoolean("playing")) toPage("pause");
+                break;
+            case AudioManager.AUDIOFOCUS_GAIN:
+                hasFocus = true;
+                if (pausedByFocus) { pausedByFocus = false; toPage("play"); }
+                break;
+        }
+    });
+
+    @SuppressWarnings("deprecation")
+    private void takeFocus() {
+        pausedByFocus = false;
+        if (hasFocus || am == null) return;
+        int r;
+        if (Build.VERSION.SDK_INT >= 26) {
+            if (focusReq == null) focusReq = new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+                    .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA).setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
+                    .setWillPauseWhenDucked(false)
+                    .setOnAudioFocusChangeListener(focusListener, main)
+                    .build();
+            r = am.requestAudioFocus(focusReq);
+        } else {
+            r = am.requestAudioFocus(focusListener, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN);
+        }
+        hasFocus = r == AudioManager.AUDIOFOCUS_REQUEST_GRANTED;
+    }
+
+    @SuppressWarnings("deprecation")
+    private void dropFocus() {
+        pausedByFocus = false;
+        if (am == null) return;
+        if (Build.VERSION.SDK_INT >= 26) { if (focusReq != null) am.abandonAudioFocusRequest(focusReq); }
+        else am.abandonAudioFocus(focusListener);
+        hasFocus = false;
+    }
+
     /** Called from the page (any thread): show or update the notification. */
     static void update(Context c, String json) {
         try { pending = new JSONObject(json); } catch (Exception e) { return; }
@@ -65,6 +119,7 @@ public class MediaPlayback extends Service {
     public void onCreate() {
         super.onCreate();
         live = this;
+        am = (AudioManager) getSystemService(AUDIO_SERVICE);
         art = BitmapFactory.decodeResource(getResources(), R.mipmap.ic_launcher);
         session = new MediaSession(this, "tadabbor-recitation");
         session.setCallback(new MediaSession.Callback() {
@@ -114,6 +169,9 @@ public class MediaPlayback extends Service {
         JSONObject s = pending;
         if (s == null) { shutdown(); return; }
         boolean playing = s.optBoolean("playing");
+        // Playing: hold the audio focus. Paused by the user: let it go. Paused because another app took the sound: keep
+        // listening, so the recitation can go on when that app is done.
+        if (playing) takeFocus(); else if (!pausedByFocus) dropFocus();
         String title = s.optString("title"), artist = s.optString("artist"), album = s.optString("album", getString(R.string.app_name));
 
         session.setMetadata(new MediaMetadata.Builder()
@@ -185,6 +243,7 @@ public class MediaPlayback extends Service {
 
     private void shutdown() {
         pending = null;
+        dropFocus();
         if (Build.VERSION.SDK_INT >= 24) stopForeground(STOP_FOREGROUND_REMOVE); else stopForeground(true);
         foreground = false;
         try { ((NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(ID); } catch (Exception ignored) { }
