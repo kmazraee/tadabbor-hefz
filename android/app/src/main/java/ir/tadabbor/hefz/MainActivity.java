@@ -141,7 +141,7 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(true);                     // bundled pages and the stored mushaf fonts
         s.setAllowFileAccessFromFileURLs(true);
         s.setAllowUniversalAccessFromFileURLs(true);    // lessons from alisaboohi.com
-        s.setMediaPlaybackRequiresUserGesture(true);
+        s.setMediaPlaybackRequiresUserGesture(false);       // the player goes on to the next verse by itself (no tap per verse)
         s.setTextZoom(100);
         web.addJavascriptInterface(new Bridge(), "Android");
         web.setWebViewClient(new Client());
