@@ -11,6 +11,9 @@
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <!-- In-app update: the new version is downloaded inside the app and handed to Android's installer -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Recitation keeps playing with the screen off, with play/pause and next/previous in the notification shade and on the lock screen -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
 
     <application
         android:allowBackup="true"
@@ -46,6 +49,8 @@
                 <action android:name="ir.tadabbor.hefz.REMIND_TIP" />
             </intent-filter>
         </receiver>
+
+        <service android:name=".MediaPlayback" android:exported="false" android:foregroundServiceType="mediaPlayback" />
 
         <receiver android:name=".Widget" android:exported="false" android:label="حفظ تدبری">
             <intent-filter>
