@@ -92,6 +92,7 @@ meta = json.dumps(_m, ensure_ascii=False, separators=(",", ":"))
 tpl = tpl.replace("/*HEFZQUIZ*/", (ROOT / "scripts/quiz_hefz.js").read_text(encoding="utf-8"))
 tpl = tpl.replace("/*ACCTALT*/", (ROOT / "scripts/acct_alt.js").read_text(encoding="utf-8"))
 tpl = tpl.replace("/*USAGE*/", (ROOT / "scripts/usage_ping.js").read_text(encoding="utf-8"))
+tpl = tpl.replace("/*PICKER*/", (ROOT / "scripts/picker.js").read_text(encoding="utf-8"))
 for ph in ("/*DATA*/", "/*DATABASE*/", "/*SITEBASE*/", "/*ACCOUNTURL*/"):
     assert ph in tpl, ph
 
