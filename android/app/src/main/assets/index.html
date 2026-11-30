@@ -1646,6 +1646,19 @@ function mkAudio(url) {
   a.addEventListener("loadedmetadata", () => { a.playbackRate = cfg.rate || 1; });
   return a;
 }
+// One element is reused for verse-by-verse playback. Android's WebView (and iOS Safari) let an audio element
+// play without a fresh tap only once that element has been started by a tap, so a new Audio() for every verse
+// was refused as soon as the first verse ended ("پخش صوت ممکن نشد") and the user had to press Play again.
+let seqEl = null;
+function seqAudio(url) {
+  if (!seqEl) return seqEl = mkAudio(url);
+  const a = seqEl, r = cfg.rate || 1;
+  a.onended = null; try { a.pause(); } catch (e) {}
+  a.src = url; a.defaultPlaybackRate = r; a.playbackRate = r;
+  return a;
+}
+// A play() cut short because the next verse replaced the source is not a failure
+const aborted = e => e && e.name === "AbortError";
 function setRate(r) {
   cfg.rate = r; saveCfg();
   try { if (audio) audio.playbackRate = r; } catch (e) {}
@@ -1665,9 +1678,9 @@ function playQueue(list) {
   const next = () => {
     const it = queue.shift(); if (!it) { setPlaying(null); return; }
     setPlaying(key(it[0], it[1]));
-    audio = mkAudio(audioUrl(it[0], it[1]));
-    audio.onended = next;
-    audio.play().catch(() => { queue = []; setPlaying(null); toast("پخش صوت ممکن نشد؛ اینترنت را بررسی کنید"); });
+    const a = audio = seqAudio(audioUrl(it[0], it[1]));
+    a.onended = next;
+    a.play().catch(e => { if (audio !== a || aborted(e)) return; queue = []; setPlaying(null); toast("پخش صوت ممکن نشد؛ اینترنت را بررسی کنید"); });
   };
   next();
 }
@@ -2178,17 +2191,17 @@ function mpPlay() {
   if (tab === "mushaf" && pageOf(sn, ay) !== mushafPage && !document.getElementById("sheet").innerHTML) { mushafPage = pageOf(sn, ay); closeWordbar(); render(); }
   setPlaying(key(sn, ay)); mpRefresh(); mpFollow();
   const r = mp.phase === "tr" ? mpVoice() : cfg.reciter;
-  const a = audio = mkAudio(fileExists(localAudio(r, sn, ay)) ? Android.fileBase() + localAudio(r, sn, ay) : remoteAudio(r, sn, ay));
+  const a = audio = seqAudio(fileExists(localAudio(r, sn, ay)) ? Android.fileBase() + localAudio(r, sn, ay) : remoteAudio(r, sn, ay));
   const tok = mp.tok = (mp.tok || 0) + 1;
   // Pause after the Arabic verse (not after the spoken translation) so the listener can repeat it
   a.onended = () => {
-    if (audio !== a || !mp.playing) return;
+    if (audio !== a || mp.tok !== tok || !mp.playing) return;
     const g = mp.phase === "tr" ? 0 : cfg.mpGap === -1 ? (a.duration || 0) * 1000 / (cfg.rate || 1) : (cfg.mpGap || 0) * 1000;
     if (!g) return mpNext();
     mp.waiting = true; mpRefresh();
     setTimeout(() => { if (mp.tok !== tok || !mp.playing) return; mp.waiting = false; mpNext(); }, Math.min(g, 60000));
   };
-  a.play().catch(() => { if (audio !== a) return; mp.playing = false; setPlaying(null); mpRefresh(); toast("پخش صوت ممکن نشد؛ اینترنت را بررسی کنید"); });
+  a.play().catch(e => { if (audio !== a || mp.tok !== tok || aborted(e)) return; mp.playing = false; setPlaying(null); mpRefresh(); toast("پخش صوت ممکن نشد؛ اینترنت را بررسی کنید"); });
 }
 function mpNext() {
   if (mp.phase !== "tr") {
