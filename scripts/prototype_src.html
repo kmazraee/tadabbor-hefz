@@ -5273,14 +5273,17 @@ function changedSurahs(oldM, newM) {
   const sig = s => JSON.stringify([s.siyaqs, s.fasls, s.dir, s.points]);
   return newM.surahs.filter((s, i) => !oldM.surahs[i] || sig(s) !== sig(oldM.surahs[i])).map(s => s.n);
 }
+// A request that never answers (slow or filtered network) must not leave «در حال بررسی…» stuck: every update request gives up after 15 s
+const fetchT = (url, opts = {}, ms = 15000) => { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); return fetch(url, Object.assign({}, opts, {signal: c.signal})).finally(() => clearTimeout(t)); };
 async function checkUpdates(silent) {
-  upd.state = "checking"; upd.err = false; if (!silent) refreshUpd();
+  if (upd.state === "checking" && Date.now() - (upd.at || 0) < 20000) { if (!silent) refreshUpd(); return; }
+  upd.state = "checking"; upd.at = Date.now(); upd.err = false; if (!silent) refreshUpd();
   const jobs = [];
-  jobs.push(fetch(SITE_BASE + "data/meta.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(m => {
+  jobs.push(fetchT(SITE_BASE + "data/meta.json", {cache: "no-cache"}).then(r => r.ok ? r.json() : null).then(m => {
     upd.meta = m && m.v !== DATA.v && m.built >= DATA.built ? m : null;
     upd.changed = upd.meta ? changedSurahs(DATA, upd.meta) : [];
   }).catch(() => { upd.err = true; }));
-  if (IS_APP) jobs.push(fetch(REPO_API).then(r => r.ok ? r.json() : []).then(list => {
+  if (IS_APP) jobs.push(fetchT(REPO_API).then(r => r.ok ? r.json() : []).then(list => {
     const rel = (list || []).filter(r => !r.draft && r.tag_name).sort((a, b) => newer(a.tag_name, b.tag_name) ? -1 : 1)[0];
     const apk = rel && (rel.assets || []).find(a => /\.apk$/i.test(a.name));
     upd.app = rel && newer(rel.tag_name, VERSION) ? {v: rel.tag_name.replace(/^v/, ""), url: apk ? apk.browser_download_url : rel.html_url, page: rel.html_url,
@@ -5288,7 +5291,8 @@ async function checkUpdates(silent) {
   }).catch(() => { upd.err = true; }));
   await Promise.all(jobs);
   upd.state = "done"; cfg.lastUpdateCheck = Date.now(); saveCfg();
-  if (!silent) { refreshUpd(); if (!upd.app && !upd.meta) toast(upd.err ? "اتصال برقرار نشد؛ اینترنت را بررسی کنید" : "برنامه و محتوا به‌روز هستند"); }
+  refreshUpd();
+  if (!silent) { if (!upd.app && !upd.meta) toast(upd.err ? "اتصال برقرار نشد؛ اینترنت را بررسی کنید" : "برنامه و محتوا به‌روز هستند"); }
   else if (upd.app || upd.meta) refresh();
 }
 // Keep progress when siyaq boundaries of a surah change: a new siyaq inherits what its overlapping old siyaqs had.
