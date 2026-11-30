@@ -2006,7 +2006,36 @@ function mushaf() {
   ${mpBar()}
   </div>`;
 }
-const muGo = p => { if (p >= 1 && p <= 604 && p !== mushafPage) { mushafPage = p; closeWordbar(); render(); window.scrollTo(0, 0); } };
+const muGo = p => { if (p >= 1 && p <= 604 && p !== mushafPage) { mushafPage = p; pageSound(); closeWordbar(); render(); window.scrollTo(0, 0); } };
+// Soft paper-turn sound when the mushaf moves to another page (setting «صدای ورق زدن», on by default).
+// Synthesised with Web Audio from one shared context and one noise buffer made once, so it needs no file,
+// never touches the recitation's <audio> element and plays over it (quieter) without pausing or delaying it.
+let pgCtx = null, pgNoise = null;
+function pageSound() {
+  if (cfg.pageSound === false) return;
+  try {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    if (!pgCtx) {
+      pgCtx = new AC();
+      const n = Math.floor(pgCtx.sampleRate * 0.5); pgNoise = pgCtx.createBuffer(1, n, pgCtx.sampleRate);
+      const d = pgNoise.getChannelData(0); let b = 0;
+      for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; b = 0.6 * b + 0.4 * w; d[i] = (w + b) / 2 * (0.7 + 0.3 * Math.random()); }
+    }
+    if (pgCtx.state === "suspended") pgCtx.resume().catch(() => {});
+    const c = pgCtx, t = c.currentTime + 0.01, vol = mp.playing ? 0.18 : 0.45;
+    const src = c.createBufferSource(); src.buffer = pgNoise; src.playbackRate.value = 0.9 + Math.random() * 0.2;
+    const bp = c.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.8;
+    bp.frequency.setValueAtTime(900, t); bp.frequency.exponentialRampToValueAtTime(3800, t + 0.18); bp.frequency.exponentialRampToValueAtTime(1600, t + 0.38);
+    const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 350;
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol * 0.5, t + 0.04);       // the sheet lifts
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.16);             // rustle as it crosses
+    g.gain.exponentialRampToValueAtTime(vol * 0.35, t + 0.24);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.42);          // and settles
+    src.connect(bp); bp.connect(hp); hp.connect(g); g.connect(c.destination);
+    src.start(t); src.stop(t + 0.45);
+  } catch (e) {}
+}
 function wireMushaf(v) {
   const go = d => muGo(mushafPage + d);
   v.querySelector("#pg-next").addEventListener("click", () => go(1));
@@ -2109,6 +2138,7 @@ function openMuTools() {
       <div class="row" style="flex-wrap:nowrap"><button class="small" style="flex:1" id="mt-search">جستجو در قرآن</button><button class="small" style="flex:1" id="mt-dark">${applySettings.dark ? "حالت روز" : "حالت شب"}</button><button class="small" style="flex:1" id="mt-set">تنظیمات</button></div>
       <label class="switch small"><span>نوار وضعیت سیاق کنار سطرها<br><span class="muted">رنگ هر سطر نشان می‌دهد سیاق آن تازه، در حال حفظ، تثبیت‌شده یا نیازمند مرور است.</span></span><input type="checkbox" id="mt-marks" ${cfg.mMarks !== false ? "checked" : ""}></label>
       ${cfg.mMarks !== false ? legend() : ""}
+      <label class="switch small"><span>صدای ورق زدن<br><span class="muted">با رفتن به صفحه بعد یا قبل، صدای آرام ورق خوردن کاغذ پخش می‌شود.</span></span><input type="checkbox" id="mt-pgsnd" ${cfg.pageSound !== false ? "checked" : ""}></label>
       ${Object.keys(st.err || {}).length ? `<label class="switch small"><span>نشان دادن آیه‌های نیازمند تثبیت<br><span class="muted">زیر آیه‌های اشتباه‌شده خط نقطه‌چین و کلمه‌های اشتباه رنگی می‌شوند.</span></span><input type="checkbox" id="showweak" ${cfg.showWeak ? "checked" : ""}></label>` : ""}
       <p class="small muted">روی هر کلمه بزنید تا معنا، تفسیر، یادداشت و ترتیل آیه را ببینید. با کشیدن صفحه به چپ و راست ورق بزنید. یک لمس روی فضای خالی صفحه، پخش‌کننده و منوی پایین را نشان می‌دهد یا پنهان می‌کند.</p>
       <p class="small muted">مصحف عثمان طه (QCF4، مجمع ملک فهد).</p>
@@ -2121,6 +2151,7 @@ function openMuTools() {
   box.querySelector("#mt-dark").addEventListener("click", () => { toggleDark(); openMuTools(); });
   box.querySelector("#mt-set").addEventListener("click", () => { close(); openSettings(); });
   box.querySelector("#mt-marks").addEventListener("change", e => { cfg.mMarks = e.target.checked; saveCfg(); render(); openMuTools(); });
+  box.querySelector("#mt-pgsnd").addEventListener("change", e => { cfg.pageSound = e.target.checked; saveCfg(); if (cfg.pageSound) pageSound(); });
   const sw = box.querySelector("#showweak"); if (sw) sw.addEventListener("change", () => { cfg.showWeak = sw.checked; saveCfg(); render(); openMuTools(); });
 }
 function markSel(vk) { document.querySelectorAll(".sel").forEach(e => e.classList.remove("sel")); document.querySelectorAll(`#mushaf-page [data-vk="${vk}"]`).forEach(e => e.classList.add("sel")); }
@@ -2188,7 +2219,7 @@ function mpPlay() {
   const [sn, ay] = mp.cur;
   try { if (audio) audio.pause(); } catch (e) {}
   mp.playing = true;
-  if (tab === "mushaf" && pageOf(sn, ay) !== mushafPage && !document.getElementById("sheet").innerHTML) { mushafPage = pageOf(sn, ay); closeWordbar(); render(); }
+  if (tab === "mushaf" && pageOf(sn, ay) !== mushafPage && !document.getElementById("sheet").innerHTML) { const was = mushafPage; mushafPage = pageOf(sn, ay); if (Math.abs(mushafPage - was) === 1) pageSound(); closeWordbar(); render(); }
   setPlaying(key(sn, ay)); mpRefresh(); mpFollow();
   const r = mp.phase === "tr" ? mpVoice() : cfg.reciter;
   const a = audio = seqAudio(fileExists(localAudio(r, sn, ay)) ? Android.fileBase() + localAudio(r, sn, ay) : remoteAudio(r, sn, ay));
