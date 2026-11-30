@@ -1711,7 +1711,7 @@ function openAudio() {
         <button class="small" data-aupick="all">کل قرآن</button>
         ${lvS.length ? `<button class="small" data-aupick="level">${lv.t}</button>` : ""}
         ${mine.length ? `<button class="small" data-aupick="mine">سوره‌های من (${FA(mine.length)})</button>` : ""}
-        <select id="au-juz" aria-label="افزودن یک جزء" style="width:auto;padding:6px 10px"><option value="">+ افزودن جزء…</option>${range(1, 30).map(j => `<option value="${j}">جزء ${FA(j)}</option>`).join("")}</select>
+        <select id="au-juz" aria-label="افزودن یک جزء" style="width:auto;padding:6px 10px"><option value="" data-ph>+ افزودن جزء…</option>${range(1, 30).map(j => `<option value="${j}">جزء ${FA(j)}</option>`).join("")}</select>
         ${sel.length ? `<button class="small btn-ghost" data-aupick="none">پاک کردن انتخاب</button>` : ""}
       </div>
       <input type="search" id="au-f" value="${esc(auFilter)}" placeholder="پیدا کردن سوره با نام یا شماره" aria-label="پیدا کردن سوره">
@@ -5661,11 +5661,11 @@ function profileFields(v, pre) {
       <div><label for="${pre}-family">نام خانوادگی</label><input id="${pre}-family" type="text" autocomplete="family-name" value="${esc(v.family)}" required></div></div>
       <label id="${pre}-bl">تاریخ تولد (شمسی)</label>
       <div class="trio" role="group" aria-labelledby="${pre}-bl">
-        <select id="${pre}-by" aria-label="سال تولد" autocomplete="bday-year"><option value="">سال</option>${years.map(y => opt(y, FA(y), v.byear)).join("")}</select>
-        <select id="${pre}-bm" aria-label="ماه تولد" autocomplete="bday-month"><option value="">ماه</option>${JM.map((n, i) => opt(i + 1, n, v.bmonth)).join("")}</select>
-        <select id="${pre}-bd" aria-label="روز تولد" autocomplete="bday-day"><option value="">روز</option>${Array.from({length: 31}, (_, i) => opt(i + 1, FA(i + 1), v.bday)).join("")}</select></div>
+        <select id="${pre}-by" aria-label="سال تولد" autocomplete="bday-year"><option value="" data-ph>سال</option>${years.map(y => opt(y, FA(y), v.byear)).join("")}</select>
+        <select id="${pre}-bm" aria-label="ماه تولد" autocomplete="bday-month"><option value="" data-ph>ماه</option>${JM.map((n, i) => opt(i + 1, n, v.bmonth)).join("")}</select>
+        <select id="${pre}-bd" aria-label="روز تولد" autocomplete="bday-day"><option value="" data-ph>روز</option>${Array.from({length: 31}, (_, i) => opt(i + 1, FA(i + 1), v.bday)).join("")}</select></div>
       <label for="${pre}-gender">جنسیت</label>
-      <select id="${pre}-gender"><option value="">انتخاب کنید</option>${opt("m", "مرد", v.gender)}${opt("f", "زن", v.gender)}</select>`;
+      <select id="${pre}-gender"><option value="" data-ph>انتخاب کنید</option>${opt("m", "مرد", v.gender)}${opt("f", "زن", v.gender)}</select>`;
 }
 // Reads and checks those fields: {d} on success, {err, id} (message and the field to focus) on a mistake
 function readProfile(box, pre) {
@@ -5732,6 +5732,7 @@ window.__back = () => {
 };
 
 /*HEFZQUIZ*/
+/*PICKER*/
 
 mushafPage = 1;
 if (window.__oldWebView) throw new Error("old webview");
