@@ -471,19 +471,29 @@ body.reading .mpage.nomarks .mmark{display:none}
 .mpop-g button:hover,.mpop-g button:focus-visible{background:var(--lapis-soft)}
 .mpop-g svg{width:28px;height:28px;color:var(--gold)}
 @keyframes popIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.pcard{gap:4px;padding:10px 12px 8px;border-radius:24px}
-.pc-info{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px}
-.pc-info button{border:none;background:none;padding:2px 4px;min-height:30px;color:var(--ink);font-size:13px;text-align:start;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-radius:8px}
-.pc-info button:nth-child(even){text-align:end}
-.pc-where{text-align:center;font-size:12px;border-top:1px solid var(--line);padding-top:4px}
-.pc-main{display:flex;align-items:center;justify-content:space-between;gap:4px}
-.pc-btn{border:none;background:none;color:var(--ink);width:52px;height:52px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none;position:relative}
-.pc-btn svg{width:28px;height:28px}
-.pc-play{width:62px;height:62px;background:var(--lapis);color:var(--on-lapis)}
-.pc-play svg{width:30px;height:30px}
-.pc-lab{width:84px;height:auto;min-height:56px;border-radius:14px;display:flex;flex-direction:column;align-items:center;gap:2px}
-.pc-lab span{font-size:11.5px;color:var(--muted)}
-.pc-lab i{position:absolute;top:2px;inset-inline-start:22px;min-width:18px;height:18px;border-radius:9px;background:var(--lapis);color:var(--on-lapis);font-style:normal;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+.pcard{gap:0;padding:6px 8px;border-radius:22px}
+/* the reader's player: one slim row (verse + reciter, previous, play/pause, next, options); options open in a sheet above it */
+.pc-main{display:flex;align-items:center;gap:2px;min-height:52px}
+.pc-now{flex:1;min-width:0;border:none;background:none;color:var(--ink);padding:2px 6px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;line-height:1.45;border-radius:12px}
+.pc-now b{font-size:14px;font-weight:700}
+.pc-now b,.pc-now span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-now span{font-size:12px;color:var(--muted)}
+.pc-btn{border:none;background:none;color:var(--ink);width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none;position:relative}
+.pc-btn svg{width:24px;height:24px}
+.pc-play{width:48px;height:48px;background:var(--lapis);color:var(--on-lapis)}
+.pc-play svg{width:24px;height:24px}
+.pc-btn[aria-expanded="true"]{background:var(--lapis-soft)}
+.pc-btn i{position:absolute;top:3px;inset-inline-end:2px;min-width:16px;height:16px;border-radius:8px;background:var(--lapis);color:var(--on-lapis);font-style:normal;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 3px}
+.pl-scrim{position:fixed;inset:0;z-index:-1;background:rgba(0,0,0,.28)}
+/* animated only when it opens, not when the card is redrawn for the next verse */
+.pl-in .pl-scrim{animation:fadeIn .15s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.reader .pcard .pl-set{position:absolute;inset-inline:0;bottom:calc(100% + 8px);border:none;padding:12px 14px 14px;background:var(--surface);border-radius:22px;box-shadow:0 10px 32px rgba(0,0,0,.25);max-height:min(64vh,540px);gap:10px}
+.reader .pcard.pl-in .pl-set{animation:popUp .16s ease-out}
+@keyframes popUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.pl-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pl-head b{font-size:15px}
+@media (prefers-reduced-motion:reduce){.pl-in .pl-scrim,.reader .pcard.pl-in .pl-set{animation:none}}
 .seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .reader .mw.playing,.reader .me.playing,.reader .mline.hl-p::before{background:color-mix(in srgb,var(--st-learn) 24%,transparent)}
 /* page footer: juz · page number pill · hizb */
@@ -1351,7 +1361,8 @@ function fitPages(root) {
     const pl = document.body.classList.contains("has-pl") ? (plSync.h0 || 0) + 24 : 0;
     const room = window.innerHeight - (bar ? bar.offsetHeight : 48) - (foot ? foot.offsetHeight + 10 : 0) - 24 - pl;
     const q = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--q-lh")) || 1.9;
-    if (rows >= 8 && room > 0) x.p.style.setProperty("--q-lh", Math.max(q, Math.min(room / rows / fs, 2.7)).toFixed(3));
+    // under the player the lines may close up a little (down to 1.6) so the whole page, footer included, fits above it
+    if (rows >= 8 && room > 0) x.p.style.setProperty("--q-lh", Math.max(pl ? Math.min(q, 1.6) : q, Math.min(room / rows / fs, 2.7)).toFixed(3));
   });
   hlBands();
 }
@@ -2511,22 +2522,19 @@ function mpBar() {
   const noFasl = cfg.mpEnd === "fasl" && !(S[base[0]].fasls || []).length;
   const until = cfg.mpEnd === "ayah" ? "فقط همین آیه" : (cfg.mpEnd === "to" ? "" : "آخر ") + (noFasl ? "سوره" : endName);
   const md = mpMode(), who = md === "tr" ? reciterName(mpVoice()) : reciterName(cfg.reciter) + (md === "artr" ? " + ترجمه" : "");
+  const where = c ? `${S[c[0]].name}: ${FA(c[1])}${mp.phase === "tr" ? " · ترجمه" : ""}${mp.round > 1 ? " · دور " + FA(mp.round) : ""}${mp.waiting ? " · مکث…" : ""}` : "آماده پخش";
+  const sub = [who, (cfg.rate || 1) !== 1 ? FA(String(cfg.rate)) + "×" : "", "تا " + (cfg.mpEnd === "ayah" ? "همین آیه" : until)].filter(Boolean).join(" · ");
+  const ICON_NEXT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l9 7-9 7zM3 5l9 7-9 7z" fill="currentColor"/></svg>`, ICON_PREV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-9 7 9 7zM21 5l-9 7 9 7z" fill="currentColor"/></svg>`;
   return `<div class="player pcard" id="player" role="region" aria-label="پخش ${MP_MODES.find(x => x[0] === md)[1]}">
-    <div class="pc-info small">
-      <button class="pc-who" data-mpopen aria-label="قاری و نوع پخش: ${esc(who)}. تغییر">${esc(who)}</button>
-      <button class="pc-rate" id="mp-rate" aria-label="سرعت پخش: ${rateName(cfg.rate || 1)}. برای تغییر بزنید">سرعت: <b class="num">${FA(String(cfg.rate || 1))}×</b></button>
-      <button class="pc-until" data-mpopen>پخش تا: <b>${until}</b></button>
-      <button class="pc-rr" data-mpopen>تکرار محدوده: <b>${repName(cfg.mpRangeRep)}</b></button>
-    </div>
-    <div class="pc-where small muted num" aria-live="polite">${c ? `${S[c[0]].name}: ${FA(c[1])} (${FA(S[c[0]].total)} آیه)${mp.phase === "tr" ? " · ترجمه" : ""}${mp.round > 1 ? " · دور " + FA(mp.round) : ""}` : "آماده پخش"}${mp.waiting ? " · مکث…" : ""}</div>
     <div class="pc-main">
-      <button class="pc-btn pc-lab" id="mp-set" aria-label="گزینه‌های پخش" aria-expanded="${mp.open}">${SVG_SLIDERS}<span>گزینه‌های پخش</span></button>
-      <button class="pc-btn" id="mp-next" aria-label="آیه بعد"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l9 7-9 7zM3 5l9 7-9 7z" fill="currentColor"/></svg></button>
-      <button class="pc-btn pc-play" id="mp-play" aria-label="${mp.playing ? "توقف" : "پخش"}">${mp.playing ? SVG_PAUSE : SVG_PLAY}</button>
-      <button class="pc-btn" id="mp-prev" aria-label="آیه قبل"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-9 7 9 7zM21 5l-9 7 9 7z" fill="currentColor"/></svg></button>
-      <button class="pc-btn pc-lab" id="mp-rep1" aria-label="تکرار هر آیه: ${repName(cfg.mpRep)}. برای تغییر بزنید">${SVG_REPEAT}<i class="num">${cfg.mpRep ? FA(cfg.mpRep) : "∞"}</i><span>تکرار آیه</span></button>
+      <button class="pc-now" data-mpopen aria-label="${esc(where + "، " + sub)}. گزینه‌های پخش"><b class="num" aria-live="polite">${where}</b><span>${esc(sub)}</span></button>
+      <button class="pc-btn" id="mp-next" aria-label="آیه بعد">${ICON_NEXT}</button>
+      <button class="pc-btn pc-play" id="mp-play" aria-label="${mp.playing ? "مکث" : "پخش"}">${mp.playing ? SVG_PAUSE : SVG_PLAY}</button>
+      <button class="pc-btn" id="mp-prev" aria-label="آیه قبل">${ICON_PREV}</button>
+      <button class="pc-btn" id="mp-set" aria-label="گزینه‌های پخش: سرعت، تکرار، تا کجا" aria-expanded="${mp.open}">${SVG_SLIDERS}${cfg.mpRep !== 1 ? `<i class="num">${cfg.mpRep ? FA(cfg.mpRep) : "∞"}</i>` : ""}</button>
     </div>
-    ${mp.open ? `<div class="pl-set">
+    ${mp.open ? `<div class="pl-scrim" data-mpclose></div><div class="pl-set" role="dialog" aria-label="گزینه‌های پخش">
+      <div class="pl-head"><b>گزینه‌های پخش</b><button class="icon-btn btn-ghost" data-mpclose aria-label="بستن">✕</button></div>
       <div class="field"><span class="small">نوع پخش</span><div class="seg seg3">${MP_MODES.map(([v, l]) => `<button data-mpmode="${v}" aria-pressed="${mpMode() === v}">${l}</button>`).join("")}</div></div>
       <div class="field"><span class="small">پخش تا</span><div class="seg">${MP_ENDS.map(([v, l]) => `<button data-mpend="${v}" aria-pressed="${cfg.mpEnd === v}">${l}</button>`).join("")}</div></div>
       ${cfg.mpEnd === "to" ? `<div class="field"><label class="small" for="mp-to">تا آیه (سوره ${S[base[0]].name})</label><select id="mp-to">${range(base[1], S[base[0]].total).map(n => `<option value="${n}" ${(cfg.mpTo || base[1]) === n ? "selected" : ""}>${FA(n)}</option>`).join("")}</select></div>` : ""}
@@ -2557,24 +2565,65 @@ function wirePlayer(root) {
   on("#mp-speed", "change", e => { setRate(+e.target.value); mpRefresh(); });
   on("#mp-gap", "change", e => { cfg.mpGap = +e.target.value; saveCfg(); mpRefresh(); });
   // The chip on the bar steps through the speeds
-  on("#mp-rate", "click", () => { const i = RATES.indexOf(cfg.rate || 1); setRate(RATES[(i + 1) % RATES.length]); toast("سرعت پخش: " + rateName(cfg.rate)); mpRefresh(); const b = document.getElementById("mp-rate"); if (b) b.focus(); });
   on("#mp-rr", "change", e => { cfg.mpRangeRep = +e.target.value; saveCfg(); mpRefresh(); });
   on("#mp-tr", "change", e => { cfg.mpTrans = e.target.value; saveCfg(); mpRefresh(); });
   root.querySelectorAll("[data-mpmode]").forEach(b => b.addEventListener("click", () => { cfg.mpMode = b.dataset.mpmode; saveCfg(); mpRefresh(); }));
-  root.querySelectorAll("[data-mpopen]").forEach(b => b.addEventListener("click", () => mpSetOpen(true)));
-  on("#mp-rep1", "click", () => { const i = REP1.indexOf(cfg.mpRep); cfg.mpRep = REP1[(i + 1) % REP1.length]; saveCfg(); toast("تکرار هر آیه: " + repName(cfg.mpRep)); mpRefresh(); const b = document.getElementById("mp-rep1"); if (b) b.focus(); });
+  root.querySelectorAll("[data-mpopen]").forEach(b => b.addEventListener("click", () => mpSetOpen(!mp.open)));
+  root.querySelectorAll("[data-mpclose]").forEach(b => b.addEventListener("click", () => mpSetOpen(false)));
   on("#mp-reciter", "change", e => { cfg.reciter = e.target.value; saveCfg(); if (mp.playing) mpPlay(); else mpRefresh(); });
 }
 // Settings panel; on the web it adds a history entry so the browser's Back closes it (the app uses __back)
 function mpSetOpen(v) {
   mp.open = v; mpRefresh();
+  if (v) { const el = document.getElementById("player"); if (el) el.classList.add("pl-in"); }
+  const f = document.querySelector(v ? "#player .pl-head [data-mpclose]" : "#mp-set"); if (f) f.focus();
   if (IS_APP) return;
   try { if (v) history.pushState({mpSet: 1}, ""); else if (history.state && history.state.mpSet) history.back(); } catch (e) {}
 }
 addEventListener("popstate", () => { if (mp.open) { mp.open = false; mpRefresh(); } });
 function mpRefresh() {
+  mediaSync();
   const g = document.getElementById("mu-pl"); if (g) { g.outerHTML = muPlayBtns(); wireMuPlay(); }
   const el = document.getElementById("player"); if (!el) return; el.outerHTML = mpBar(); wirePlayer(document.getElementById("player").parentNode); plSync();
+}
+
+// ---------- playback controls outside the page: the notification shade and lock screen ----------
+// Android app: Android.mediaState(json) shows a media notification (MediaPlayback service) and Android.mediaStop() removes it;
+// its buttons, the lock screen and headset keys come back through window.__media(action).
+// Browser: the Media Session API does the same where the browser supports it (Chrome on Android, desktop media keys).
+window.__media = act => {
+  if (act === "play") { if (!mp.playing) mpToggle(); }
+  else if (act === "pause") { if (mp.playing) mpStop(false); }
+  else if (act === "toggle") mpToggle();
+  else if (act === "next") mpSkip(1);
+  else if (act === "prev") mpSkip(-1);
+  else if (act === "stop") stopAll();
+};
+function mediaSync() {
+  const c = mp.cur, md = mpMode();
+  const info = c ? {playing: !!mp.playing, title: "سوره " + S[c[0]].name + " · آیه " + FA(c[1]) + (mp.phase === "tr" ? " (ترجمه)" : ""),
+    artist: md === "tr" || mp.phase === "tr" ? reciterName(mpVoice()) : reciterName(cfg.reciter), album: "حفظ تدبری",
+    prev: !!prevV(...c), next: !!nextV(...c)} : null;
+  const j = JSON.stringify(info);
+  if (j === mediaSync.last) return;
+  mediaSync.last = j;
+  if (IS_APP) {
+    try { if (info && Android.mediaState) Android.mediaState(j); else if (!info && Android.mediaStop) Android.mediaStop(); } catch (e) {}
+    return;
+  }
+  const ms = navigator.mediaSession; if (!ms) return;
+  try {
+    if (!mediaSync.wired) {
+      mediaSync.wired = true;
+      for (const [a, f] of [["play", "play"], ["pause", "pause"], ["stop", "stop"], ["previoustrack", "prev"], ["nexttrack", "next"]]) {
+        try { ms.setActionHandler(a, () => window.__media(f)); } catch (e) {}
+      }
+    }
+    if (!info) { ms.metadata = null; ms.playbackState = "none"; return; }
+    ms.metadata = new MediaMetadata({title: info.title, artist: info.artist, album: info.album,
+      artwork: [{src: "icon-512.png", sizes: "512x512", type: "image/png"}]});
+    ms.playbackState = info.playing ? "playing" : "paused";
+  } catch (e) {}
 }
 
 // ---------- institute slide deck per surah: card, context, guidance flow, direction and prayer ----------

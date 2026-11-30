@@ -147,6 +147,7 @@ public class MainActivity extends Activity {
         web.setWebViewClient(new Client());
         web.setWebChromeClient(new Chrome());
         setContentView(web);
+        live = this;
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(APP_URL);
     }
@@ -155,8 +156,33 @@ public class MainActivity extends Activity {
         runOnUiThread(() -> web.evaluateJavascript(code, null));
     }
 
+    /** The screen showing the app, for the recitation notification's buttons (see MediaPlayback) */
+    private static volatile MainActivity live;
+
+    /** A button on the recitation notification, lock screen or headset: play, pause, next, prev or stop. False when the app's page is gone. */
+    static boolean media(String act) {
+        MainActivity a = live;
+        if (a == null || a.web == null) return false;
+        a.js("window.__media && __media(" + JSONObject.quote(act) + ")");
+        return true;
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (live == this) { live = null; MediaPlayback.stop(); }
+        super.onDestroy();
+    }
+
     /** Methods the page can call through window.Android. */
     class Bridge {
+        /** Recitation playing or paused: show / update the media notification ({playing, title, artist, album, prev, next}) */
+        @JavascriptInterface
+        public void mediaState(String json) { MediaPlayback.update(getApplicationContext(), json); }
+
+        /** Recitation stopped or finished: remove the media notification */
+        @JavascriptInterface
+        public void mediaStop() { MediaPlayback.stop(); }
+
         /** Google sign-in: open the address in a browser tab over the app (Custom Tab); Google does not allow sign-in inside a WebView. */
         @JavascriptInterface
         public void openAuth(final String url) {
