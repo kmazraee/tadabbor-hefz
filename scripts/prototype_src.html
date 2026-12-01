@@ -2668,6 +2668,19 @@ function mpRefresh() {
   const el = document.getElementById("player"); if (!el) return; el.outerHTML = mpBar(); wirePlayer(document.getElementById("player").parentNode); plSync();
 }
 
+// The player's reciter list (picker.js) puts first the reciters whose recitation of the surah being read is already
+// on the phone (app) or saved for offline use (web): complete ones, then partly downloaded ones.
+window.pickerRecHave = sel => {
+  if (!/^mp-(reciter|qr)$/.test(sel.id)) return null;
+  try {
+    const b = mp.cur || (selVk ? parseVk(selVk) : firstOnPage(mushafPage)), sn = b && b[0]; if (!S[sn]) return null;
+    const tot = S[sn].total, off = offSaved()[sn], full = [], part = [];
+    RECITERS.forEach(([v]) => { const n = IS_APP ? audioHave(v, sn) : off && off.r === v ? (off.fail ? 1 : tot) : 0;
+      if (n >= tot) full.push([v, "✓ دانلودشده"]); else if (n > 0) part.push([v, `${FA(n)} از ${FA(tot)} آیه`]); });
+    return {label: "دانلودشده برای سوره " + S[sn].name, have: full.concat(part)};
+  } catch (e) { return null; }
+};
+
 // ---------- playback controls outside the page: the notification shade and lock screen ----------
 // Android app: Android.mediaState(json) shows a media notification (MediaPlayback service) and Android.mediaStop() removes it;
 // its buttons, the lock screen and headset keys come back through window.__media(action).
