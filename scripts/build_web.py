@@ -152,7 +152,11 @@ quran = [[" ".join(verses[f"{s['n']}:{a}"]) for a in range(1, s["total"] + 1)] f
 assert sum(map(len, quran)) == 6236 and len(verses) == 6236, "verse text incomplete"
 (ROOT / "data/quran.json").write_text(json.dumps(quran, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
-(ROOT / "index.html").write_text(page("data/", False, bool(ACCOUNT_URL)), encoding="utf-8")   # the GitHub Pages copy (site root) has accounts only when ACCOUNT_URL is set
+# The GitHub Pages copy (site root) has accounts only when ACCOUNT_URL is set. It uses its own fonts (fonts/ next to it), not
+# Google Fonts: that stylesheet blocks the page until it loads, and where Google is slow or blocked (Iran) the site never opened.
+for f in (ROOT / "android/app/src/main/assets/fonts").glob("*.woff2"):
+    (ROOT / "fonts").mkdir(exist_ok=True); shutil.copyfile(f, ROOT / "fonts" / f.name)
+(ROOT / "index.html").write_text(page("data/", True, bool(ACCOUNT_URL)), encoding="utf-8")
 
 # Web app manifest: lets the site be installed on the phone or desktop and opened like an app (with sw.js, also offline)
 MANIFEST = json.dumps({
@@ -202,7 +206,16 @@ self.addEventListener("fetch", e => {
   // The old address /prototype/ (bookmarks, installed copies): to the app at the site root, also without internet
   if (r.mode === "navigate" && /\\/prototype\\/(index\\.html)?$/.test(u.pathname)) { e.respondWith(Response.redirect(new URL("./", location.href).href + u.search, 301)); return; }
   // The page itself: always the newest from the server, the saved copy when offline
-  if (r.mode === "navigate") { e.respondWith(fetch(r).then(res => keep(r, res)).catch(() => saved(r).then(x => x || saved(new URL("./", location.href).href)))); return; }
+  // On a very slow connection, the saved copy after 6 s instead of waiting without end (the new page is still saved when it arrives)
+  if (r.mode === "navigate") {
+    const old = () => saved(r).then(x => x || saved(new URL("./", location.href).href));
+    const net = fetch(r).then(res => keep(r, res));
+    e.respondWith(new Promise((ok, no) => {
+      const t = setTimeout(() => old().then(x => x && ok(x)), 6000);
+      net.then(res => { clearTimeout(t); ok(res); }, () => { clearTimeout(t); old().then(x => x ? ok(x) : no(new Error("offline"))); });
+    }));
+    return;
+  }
   // Recitation saved with a surah: from the device; everything else of it streams as before
   if (u.hostname === "everyayah.com") { e.respondWith(caches.open(KEEP).then(c => c.match(r.url)).then(hit => hit || fetch(r))); return; }
   const mine = u.origin === location.origin && DATA.test(u.pathname);
