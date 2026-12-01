@@ -484,10 +484,16 @@ body.reading .mpage.nomarks .mmark{display:none}
 .pcard{gap:0;padding:6px 8px;border-radius:22px}
 /* the reader's player: one slim row (verse + reciter, previous, play/pause, next, options); options open in a sheet above it */
 .pc-main{display:flex;align-items:center;gap:2px;min-height:52px}
-.pc-now{flex:1;min-width:0;border:none;background:none;color:var(--ink);padding:2px 6px;display:flex;flex-direction:column;align-items:flex-start;text-align:start;line-height:1.45;border-radius:12px}
-.pc-now b{font-size:14px;font-weight:700}
-.pc-now b,.pc-now span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pc-now span{font-size:12px;color:var(--muted)}
+.pc-now{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:1px}
+.pc-where{border:none;background:none;color:var(--ink);padding:2px 6px;min-height:24px;text-align:start;line-height:1.45;border-radius:10px;display:block;width:100%}
+.pc-where b{display:block;font-size:12.5px;font-weight:600;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* reciter chip on the bar (the shared picker's field, made small) */
+.pc-who .pk-btn{min-height:36px;padding:3px 8px 3px 4px;gap:6px;border-radius:999px;background:var(--tonal);font-size:14px;font-weight:700;width:auto;max-width:100%}
+.pc-who .pk-btn .pk-bv{gap:7px}
+.pc-who .pk-btn .pk-av{width:28px;height:28px;font-size:13px}
+.pc-who .pk-btn .pk-bt small{display:none}
+.pc-who .pk-btn .pk-chev{width:16px;height:16px}
+.pc-who select:not(.pk-native){max-width:100%;font-size:14px}
 .pc-btn{border:none;background:none;color:var(--ink);width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none;position:relative}
 .pc-btn svg{width:24px;height:24px}
 .pc-play{width:48px;height:48px;background:var(--lapis);color:var(--on-lapis)}
@@ -2370,7 +2376,7 @@ function wireMushaf(v) {
     if (e.target.closest("[data-mupg]")) { openMuNav(); return; }
     const w = e.target.closest("[data-vk]");
     if (w) { openWordbar(w.dataset.vk, w.dataset.t === "w" ? +w.dataset.i : 0); return; }
-    // a tap on the page outside the words shows or hides the bottom bar and the player
+    // a tap on the page outside the words shows or hides the bottom bar (the player stays)
     if (selVk) { closeWordbar(); return; }
     document.body.classList.toggle("chrome");
   });
@@ -2385,7 +2391,7 @@ function wireMushaf(v) {
   });
   wirePlayer(v);
   if (selVk) markSel(selVk);
-  if (!(cfg.tips || {}).mchrome) { cfg.tips = cfg.tips || {}; cfg.tips.mchrome = true; saveCfg(); setTimeout(() => toast("برای نمایش پخش‌کننده و منوی پایین، روی فضای خالی صفحه بزنید", 4200), 600); }
+  if (!(cfg.tips || {}).mchrome) { cfg.tips = cfg.tips || {}; cfg.tips.mchrome = true; saveCfg(); setTimeout(() => toast("برای نمایش منوی پایین، روی فضای خالی صفحه بزنید", 4200), 600); }
 }
 // Left/right arrow keys turn pages on a keyboard (the mushaf is right-to-left: left is the next page)
 addEventListener("keydown", e => {
@@ -2396,7 +2402,7 @@ addEventListener("keydown", e => {
 // ▶ in the top bar: choose what to play, then how far; while playing it turns into pause and stop
 function muPlayBtns() {
   if (!mp.cur) return `<span id="mu-pl" class="rb-pl"><button class="rb-ic" id="mu-play" aria-haspopup="true" aria-label="پخش قرائت یا ترجمه">${SVG_PLAY}</button></span>`;
-  return `<span id="mu-pl" class="rb-pl"><button class="rb-ic" id="mu-pp" aria-label="${mp.playing ? "مکث" : "ادامه پخش"}">${mp.playing ? SVG_PAUSE : SVG_PLAY}</button><button class="rb-ic" id="mu-stop" aria-label="توقف و بستن پخش">${SVG_STOP}</button></span>`;
+  return `<span id="mu-pl" class="rb-pl"><button class="rb-ic" id="mu-pp" aria-label="${mp.playing ? "مکث" : "ادامه پخش"}">${mp.playing ? SVG_PAUSE : SVG_PLAY}</button><button class="rb-ic" id="mu-stop" aria-label="توقف پخش">${SVG_STOP}</button></span>`;
 }
 function wireMuPlay() {
   const on = (id, f) => { const b = document.getElementById(id); if (b) b.addEventListener("click", f); };
@@ -2491,7 +2497,7 @@ function openMuTools() {
       <label class="switch small"><span>پرانتز قرمز سیاق‌ها و کروشه قرمز فصل‌ها<br><span class="muted">ابتدای هر سیاق «(» و انتهایش «)»، و ابتدای هر فصل «[» و انتهایش «]» قرمز می‌آید.</span></span><input type="checkbox" id="mt-paren" ${cfg.mParen !== false ? "checked" : ""}></label>
       <label class="switch small"><span>صدای ورق زدن<br><span class="muted">با رفتن به صفحه بعد یا قبل، صدای آرام ورق خوردن کاغذ پخش می‌شود.</span></span><input type="checkbox" id="mt-pgsnd" ${cfg.pageSound !== false ? "checked" : ""}></label>
       ${Object.keys(st.err || {}).length ? `<label class="switch small"><span>نشان دادن آیه‌های نیازمند تثبیت<br><span class="muted">زیر آیه‌های اشتباه‌شده خط نقطه‌چین و کلمه‌های اشتباه رنگی می‌شوند.</span></span><input type="checkbox" id="showweak" ${cfg.showWeak ? "checked" : ""}></label>` : ""}
-      <p class="small muted">روی هر کلمه بزنید تا معنا، تفسیر، یادداشت و ترتیل آیه را ببینید. با کشیدن صفحه به چپ و راست ورق بزنید. یک لمس روی فضای خالی صفحه، پخش‌کننده و منوی پایین را نشان می‌دهد یا پنهان می‌کند.</p>
+      <p class="small muted">روی هر کلمه بزنید تا معنا، تفسیر، یادداشت و ترتیل آیه را ببینید. با کشیدن صفحه به چپ و راست ورق بزنید. یک لمس روی فضای خالی صفحه، منوی پایین را نشان می‌دهد یا پنهان می‌کند. پخش‌کننده همیشه پایین صفحه است و قاری را از روی خودش عوض کنید.</p>
       <p class="small muted">مصحف عثمان طه (QCF4، مجمع ملک فهد).</p>
     </div></div>`);
   const close = () => { box.innerHTML = ""; };
@@ -2508,7 +2514,7 @@ function openMuTools() {
 }
 function markSel(vk) { document.querySelectorAll(".sel").forEach(e => e.classList.remove("sel")); document.querySelectorAll(`#mushaf-page [data-vk="${vk}"]`).forEach(e => e.classList.add("sel")); hlBands(); }
 function openWordbar(vk, wi) {
-  selVk = vk; markSel(vk);
+  selVk = vk; markSel(vk); if (!mp.cur) mpRefresh();
   const [sn, ay] = parseVk(vk), s = S[sn], q = siyaqOf(sn, ay), k = key(sn, q.n);
   const wm = wi ? wordMeaning(sn, ay, wi) : null;
   if (!ROOTS || !SIMILAR) Promise.all([loadRoots(), loadSimilar()]).then(() => { if (selVk === vk) openWordbar(vk, wi); }).catch(() => {});
@@ -2535,7 +2541,7 @@ function openWordbar(vk, wi) {
   box.querySelector("#wb-open").addEventListener("click", () => { closeWordbar(); startSession(k, status(k) === "solid" || status(k) === "due" ? "review" : "learn"); });
   { const wl = box.querySelector("#wb-les"); if (wl) wl.addEventListener("click", () => { closeWordbar(); openLessons(sn); }); }
 }
-function closeWordbar() { selVk = null; document.getElementById("wordbar").innerHTML = ""; document.querySelectorAll(".sel").forEach(e => e.classList.remove("sel")); hlBands(); }
+function closeWordbar() { selVk = null; document.getElementById("wordbar").innerHTML = ""; document.querySelectorAll(".sel").forEach(e => e.classList.remove("sel")); hlBands(); if (!mp.cur && document.getElementById("player")) mpRefresh(); }
 
 // ---------- mushaf player: play on from a verse to the end of the page, siyaq, fasl, surah or the whole Quran ----------
 const MP_ENDS = [["ayah", "همین آیه"], ["to", "تا آیه…"], ["page", "صفحه"], ["siyaq", "سیاق"], ["fasl", "فصل"], ["rub", "۱/۴ حزب"], ["juz", "جزء"], ["surah", "سوره"], ["quran", "قرآن"]];
@@ -2628,21 +2634,24 @@ const SVG_STOP = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4
 const SVG_SLIDERS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="var(--surface)"/><circle cx="15" cy="12" r="2.2" fill="var(--surface)"/><circle cx="8" cy="17" r="2.2" fill="var(--surface)"/></svg>`;
 const SVG_REPEAT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg>`;
 const REP1 = [1, 2, 3, 5, 7, 10, 0];
-// The player card: shown on the Quran page while a recitation is playing or paused; started from ▶ in the top bar
+// The player card: always shown at the bottom of the Quran page (ready to play from the selected verse or the top of the page), with the reciter on it; also started from ▶ in the top bar
 function mpBar() {
   const c = mp.cur;
-  if (!c && !mp.open) return `<div class="player" id="player" hidden></div>`;
   const endName = cfg.mpEnd === "to" ? "آیه " + FA(cfg.mpTo || (c || [0, 0])[1]) : (MP_ENDS.find(x => x[0] === cfg.mpEnd) || MP_ENDS[7])[1];
   const base = c || (selVk ? parseVk(selVk) : firstOnPage(mushafPage));
   const noFasl = cfg.mpEnd === "fasl" && !(S[base[0]].fasls || []).length;
   const until = cfg.mpEnd === "ayah" ? "فقط همین آیه" : (cfg.mpEnd === "to" ? "" : "آخر ") + (noFasl ? "سوره" : endName);
   const md = mpMode(), who = md === "tr" ? reciterName(mpVoice()) : reciterName(cfg.reciter) + (md === "artr" ? " + ترجمه" : "");
-  const where = c ? `${S[c[0]].name}: ${FA(c[1])}${mp.phase === "tr" ? " · ترجمه" : ""}${mp.round > 1 ? " · دور " + FA(mp.round) : ""}${mp.waiting ? " · مکث…" : ""}` : "آماده پخش";
+  const where = c ? `${S[c[0]].name}: ${FA(c[1])}${mp.phase === "tr" ? " · ترجمه" : ""}${mp.round > 1 ? " · دور " + FA(mp.round) : ""}${mp.waiting ? " · مکث…" : ""}` : `از ${S[base[0]].name}: ${FA(base[1])}`;
   const sub = [who, (cfg.rate || 1) !== 1 ? FA(String(cfg.rate)) + "×" : "", "تا " + (cfg.mpEnd === "ayah" ? "همین آیه" : until)].filter(Boolean).join(" · ");
+  const line = [where, (cfg.rate || 1) !== 1 ? FA(String(cfg.rate)) + "×" : "", "تا " + (cfg.mpEnd === "ayah" ? "همین آیه" : until)].filter(Boolean).join(c ? "، " : " ");
+  // the reciter (or, for translation only, the translation voice) can be changed right on the bar: a picker field styled as a chip
+  const quick = md === "tr" ? `<select id="mp-qv" aria-label="صدای ترجمه گویا">${RECITERS.filter(x => x[3] === "fa").map(([v, l]) => `<option value="${v}" ${mpVoice() === v ? "selected" : ""}>${l}</option>`).join("")}</select>`
+    : `<select id="mp-qr" aria-label="قاری">${reciterOptions(cfg.reciter)}</select>`;
   const ICON_NEXT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l9 7-9 7zM3 5l9 7-9 7z" fill="currentColor"/></svg>`, ICON_PREV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-9 7 9 7zM21 5l-9 7 9 7z" fill="currentColor"/></svg>`;
   return `<div class="player pcard" id="player" role="region" aria-label="پخش ${MP_MODES.find(x => x[0] === md)[1]}">
     <div class="pc-main">
-      <button class="pc-now" data-mpopen aria-label="${esc(where + "، " + sub)}. گزینه‌های پخش"><b class="num" aria-live="polite">${where}</b><span>${esc(sub)}</span></button>
+      <div class="pc-now"><button class="pc-where" data-mpopen aria-label="${esc(where + "، " + sub)}. گزینه‌های پخش"><b class="num" aria-live="polite">${esc(line)}</b></button><div class="pc-who">${quick}</div></div>
       <button class="pc-btn" id="mp-next" aria-label="آیه بعد">${ICON_NEXT}</button>
       <button class="pc-btn pc-play" id="mp-play" aria-label="${mp.playing ? "مکث" : "پخش"}">${mp.playing ? SVG_PAUSE : SVG_PLAY}</button>
       <button class="pc-btn" id="mp-prev" aria-label="آیه قبل">${ICON_PREV}</button>
@@ -2685,7 +2694,9 @@ function wirePlayer(root) {
   root.querySelectorAll("[data-mpmode]").forEach(b => b.addEventListener("click", () => { cfg.mpMode = b.dataset.mpmode; saveCfg(); mpRefresh(); }));
   root.querySelectorAll("[data-mpopen]").forEach(b => b.addEventListener("click", () => mpSetOpen(!mp.open)));
   root.querySelectorAll("[data-mpclose]").forEach(b => b.addEventListener("click", () => mpSetOpen(false)));
-  on("#mp-reciter", "change", e => { cfg.reciter = e.target.value; saveCfg(); if (mp.playing) mpPlay(); else mpRefresh(); });
+  const setRec = e => { cfg.reciter = e.target.value; saveCfg(); if (mp.playing) mpPlay(); else mpRefresh(); };
+  on("#mp-reciter", "change", setRec); on("#mp-qr", "change", setRec);
+  on("#mp-qv", "change", e => { cfg.mpTrans = e.target.value; saveCfg(); if (mp.playing && mp.phase === "tr") mpPlay(); else mpRefresh(); });
 }
 // Settings panel; on the web it adds a history entry so the browser's Back closes it (the app uses __back)
 function mpSetOpen(v) {
@@ -4783,7 +4794,7 @@ function openLessonLibrary() {
 // ---------- tips on first visit ----------
 const TIPS = {
   home: "داشبورد هر روز «قدم بعدی» شما را نشان می‌دهد. اگر «برنامه روزانه» را تنظیم کنید، کارهای همان روز به اندازه وقتتان چیده می‌شود.",
-  mushaf: "روی هر کلمه بزنید تا معنا، ریشه، تفسیر، آیات مشابه و ترتیل آن را ببینید. با یک لمس روی فضای خالی صفحه، پخش‌کننده و منوی پایین ظاهر می‌شوند. نام سوره بالای صفحه برای رفتن به سوره، جزء یا صفحه دیگر است و دکمه ⋮ بقیه ابزارها را دارد.",
+  mushaf: "روی هر کلمه بزنید تا معنا، ریشه، تفسیر، آیات مشابه و ترتیل آن را ببینید. پخش‌کننده پایین صفحه است و با زدن نام قاری روی آن، قاری را عوض کنید. با یک لمس روی فضای خالی صفحه، منوی پایین ظاهر می‌شود. نام سوره بالای صفحه برای رفتن به سوره، جزء یا صفحه دیگر است و دکمه ⋮ بقیه ابزارها را دارد.",
   map: "سوره را با نام یا شماره‌اش پیدا کنید. زیر هر سوره‌ای که شروع کرده‌اید، نواری هست که هر تکه‌اش یک سیاق است و رنگش وضعیت حفظ آن را نشان می‌دهد. روی سوره بزنید تا اطلاعات و پیشرفت چهارمرحله‌ای آن را ببینید.",
   me: "خلاصه پیشرفت، دفترها، کلاس، دانلودها و تنظیمات اینجاست. اگر امکانی را پیدا نمی‌کنید، اسمش را در کادر «دنبال چه امکانی هستید؟» بنویسید.",
   review: "اول مرورهای حفظ و تدبر امروز آمده؛ بعد آزمون‌ها، دفتر اشتباهات و لغت‌نامه. دفتر تدبر و کارنامه هفته در بخش «من» است.",
