@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.drawable.Icon;
+import android.util.Base64;
 import android.media.MediaMetadata;
 import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
@@ -39,6 +40,10 @@ public class MediaPlayback extends Service {
     /** Last state sent by the page, applied when the service comes up */
     private static volatile JSONObject pending;
 
+    /** The page's picture for the surah being recited (its name, faint), and the key it was sent with */
+    private static volatile Bitmap surahArt;
+    private static volatile String surahArtKey;
+
     private MediaSession session;
     private Bitmap art;
     private boolean foreground, everForeground;
@@ -56,6 +61,23 @@ public class MediaPlayback extends Service {
             try {
                 if (Build.VERSION.SDK_INT >= 26) c.startForegroundService(i); else c.startService(i);
             } catch (Exception e) { /* not allowed right now (app in the background): the next update tries again */ }
+        });
+    }
+
+    /** Called from the page (any thread) once per surah: the picture the state names with "art": key. */
+    static void art(String key, String dataUrl) {
+        Bitmap b = null;
+        try {
+            int i = dataUrl == null ? -1 : dataUrl.indexOf(',');
+            byte[] bytes = Base64.decode(i >= 0 ? dataUrl.substring(i + 1) : dataUrl, Base64.DEFAULT);
+            b = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+        } catch (Exception | OutOfMemoryError ignored) { }
+        if (b == null) return;
+        final Bitmap pic = b;
+        main.post(() -> {
+            surahArt = pic;
+            surahArtKey = key;
+            if (live != null && pending != null && key.equals(pending.optString("art"))) live.apply();
         });
     }
 
@@ -119,12 +141,14 @@ public class MediaPlayback extends Service {
         if (s == null) { shutdown(); return; }
         boolean playing = s.optBoolean("playing");
         String title = s.optString("title"), artist = s.optString("artist"), album = s.optString("album", getString(R.string.app_name));
+        String artKey = s.optString("art");
+        Bitmap pic = !artKey.isEmpty() && artKey.equals(surahArtKey) && surahArt != null ? surahArt : art;
 
         session.setMetadata(new MediaMetadata.Builder()
                 .putString(MediaMetadata.METADATA_KEY_TITLE, title)
                 .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
                 .putString(MediaMetadata.METADATA_KEY_ALBUM, album)
-                .putBitmap(MediaMetadata.METADATA_KEY_ART, art)
+                .putBitmap(MediaMetadata.METADATA_KEY_ART, pic)
                 .build());
         long acts = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE | PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_STOP;
         if (s.optBoolean("next", true)) acts |= PlaybackState.ACTION_SKIP_TO_NEXT;
@@ -147,7 +171,7 @@ public class MediaPlayback extends Service {
             b = new Notification.Builder(this);
         }
         b.setSmallIcon(R.drawable.ic_notify)
-                .setLargeIcon(art)
+                .setLargeIcon(pic)
                 .setContentTitle(title)
                 .setContentText(artist)
                 .setSubText(album)
