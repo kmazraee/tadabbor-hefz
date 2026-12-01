@@ -2075,9 +2075,9 @@ function home() {
   const wdays = range(t0 - 6, t0), wvals = wdays.map(dayAct), wmax = Math.max(1, ...wvals);
   const hello = topBar(`<div class="hello"><span class="av" aria-hidden="true">${avInner()}</span><div><h1>${myName() ? "سلام " + esc(myName()) : "حفظ تدبری"}</h1><span class="small muted">${wdn} ${FA(tj.d)} ${JM[tj.m - 1]}</span></div></div>`);
   const searchBar = `<button class="searchbar" data-search aria-label="جستجو در همه‌جا"><span aria-hidden="true">${ICON_SEARCH}</span><span>جستجو: آیه، سوره، سیاق، دفتر تدبر…</span></button>`;
-  const notices = `${upd.app ? `<section class="card">${appUpdHtml()}</section>` : ""}
-  ${upd.meta ? `<section class="card"><div class="row between"><span class="small"><b>به‌روزرسانی آماده است:</b> محتوای تازه سیاق‌ها</span><button class="small btn-main" data-settings>مشاهده</button></div></section>` : ""}
-  ${qcfCard()}
+  // A new app version or new content: a banner at the very top of home (scripts/upd_banner.js)
+  const updTop = updBanner();
+  const notices = `${qcfCard()}
   ${trActive ? `<section class="card"><h3>ذخیره ترجمه‌ها روی گوشی</h3><p class="small muted">${FA(TRANSLATIONS.filter(x => x[0] !== "none" && (x[3] || transLocal(x[0]))).length)} از ۱۳ ترجمه روی گوشی است.</p></section>` : ""}
   ${tipCard("home")}`;
   const weakCard = weak.length ? `<section class="card"><div class="row between"><span class="small"><b class="num">${FA(weak.length)}</b> آیه نیازمند تثبیت در دفتر اشتباهات</span><span class="row" style="gap:6px"><button class="small" data-weak>دفتر اشتباهات</button><button class="small btn-main" data-drill>تمرین</button></span></div></section>` : "";
@@ -2088,10 +2088,12 @@ function home() {
     ${passed("intro") ? "" : `<span class="small muted">قدم‌ها به ترتیب باز می‌شوند.</span>`}${stepper()}</section>`;
   // Website on a wide screen: the day's work in a main column, the assistant, notices and the week in a side column
   if (wideSite()) return `${hello}
+  ${updTop}
   <div class="hgrid"><div class="hcol">${journeyHero()}${resumeCard()}${dayGoalCard(fresh)}${todayCard(all, due, tdDue, weak, fresh)}${pathCard}${preCard()}</div>
   <aside class="hcol hside" aria-label="کنار صفحه">${searchBar}${aiCard()}${weekCard}${weakCard}${notices}</aside></div>`;
   return `
   ${hello}
+  ${updTop}
   ${aiCard()}
   ${journeyHero()}
   ${resumeCard()}
@@ -5895,6 +5897,7 @@ window.__back = () => {
 
 /*HEFZQUIZ*/
 /*PICKER*/
+/*UPDBANNER*/
 
 mushafPage = 1;
 if (window.__oldWebView) throw new Error("old webview");
@@ -5931,7 +5934,6 @@ const startFlow = () => { if (!profileDone()) showWelcome(); else if (!cfg.seenI
 if (ACCT_ON && !acct) showLogin(); else startFlow();
 if (IS_APP && !qcfLocal() && !cfg.qcfAsked && cfg.qfont === "qcf") qcfStart();
 if (IS_APP && !cfg.transAsked) { cfg.transAsked = true; saveCfg(); setTimeout(downloadAllTrans, 1500); }
-if (navigator.onLine !== false && (!cfg.lastUpdateCheck || Date.now() - cfg.lastUpdateCheck > 864e5)) setTimeout(() => checkUpdates(true), 4000);
 // Web copy: keep mushaf pages, translations, search data and fonts on the device after the first read (sw.js)
 if (!IS_APP && "serviceWorker" in navigator && /^https?:/.test(location.protocol)) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 </script>
