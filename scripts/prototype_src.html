@@ -2403,6 +2403,7 @@ function wireMushaf(v) {
   box.addEventListener("touchend", e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null; if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) { box.dataset.swiped = "1"; go(dx > 0 ? 1 : -1); } });
   box.addEventListener("click", e => {
     if (box.dataset.swiped) { delete box.dataset.swiped; return; }
+    if (box.dataset.lp) { delete box.dataset.lp; return; }      // a long press opened the verse share menu
     if (e.target.closest("[data-mupg]")) { openMuNav(); return; }
     const w = e.target.closest("[data-vk]");
     if (w) { openWordbar(w.dataset.vk, w.dataset.t === "w" ? +w.dataset.i : 0); return; }
@@ -2412,6 +2413,7 @@ function wireMushaf(v) {
     // the player moves up above the bottom bar (or back down): lay the page out again in the space left once it has moved
     clearTimeout(fitPages.t); fitPages.t = setTimeout(() => fitPages(), 240);
   });
+  wireAyahShare(box);
   v.querySelector("#mu-nav").addEventListener("click", openMuNav);
   wireMuPlay();
   v.querySelector("#mu-more").addEventListener("click", openMuTools);
@@ -6037,6 +6039,7 @@ window.__back = () => {
 };
 
 /*HEFZQUIZ*/
+/*AYAHSHARE*/
 /*PICKER*/
 /*IOSUI*/
 /*UPDBANNER*/
