@@ -109,7 +109,7 @@
     const o = sel.options[sel.selectedIndex], ph = !o || o.hasAttribute("data-ph");
     const t = o ? o.textContent.trim() : "", r = o && rec(o.value);
     let inner;
-    if (r) { const [n, sub] = split(t); inner = `<span class="pk-av" data-g="${r[3]}" aria-hidden="true">${escH(initial(n))}</span><span class="pk-bt">${escH(n)}<small>${escH(sub || RG[r[3]] || "")}</small></span>`; }
+    if (r) { const [n, sub] = split(t); inner = `<span class="pk-av" data-g="${r[3]}" aria-hidden="true">${escH(initial(n))}</span><span class="pk-bt">${escH(n)}<small${sub ? ' class="pk-sub"' : ""}>${escH(sub || RG[r[3]] || "")}</small></span>`; }
     else inner = `<span class="pk-bt">${escH(t || "انتخاب کنید")}</span>`;
     const v = b.querySelector(".pk-bv"); if (v.innerHTML !== inner) v.innerHTML = inner;
     b.classList.toggle("pk-ph", ph);
