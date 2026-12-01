@@ -423,6 +423,10 @@ footer.note{font-size:12px;color:var(--muted);text-align:center}
 .mw.sqs::before,.me.sqe::after{color:var(--sq-par);font-family:var(--f-ui);font-weight:700;font-size:.82em;direction:ltr;unicode-bidi:isolate;display:inline-block;pointer-events:none}
 .mw.sqs::before{content:attr(data-pre);margin-inline-end:.12em}
 .me.sqe::after{content:attr(data-post);margin-inline-start:.12em}
+/* siyaq / fasl number written small above the opening mark; absolutely placed so the line layout does not move */
+.mw.sql{position:relative}
+.mw.sql::after{content:attr(data-lbl);position:absolute;right:-.1em;bottom:96%;font-family:var(--f-ui);font-size:clamp(9px,.3em,12px);font-weight:700;line-height:1;white-space:nowrap;direction:rtl;color:var(--sq-par);opacity:.8;pointer-events:none}
+.mw.sql.mask::after{color:var(--sq-par)}
 .mfoot{text-align:center;font-size:12px;color:var(--muted);font-family:var(--f-ui);margin-top:4px}
 .mlabel{font-family:var(--f-ui);font-size:12px;font-weight:700;color:var(--lapis);display:flex;align-items:center;gap:6px;margin:4px 0 0}
 .mlabel::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lapis)}
@@ -1322,7 +1326,10 @@ function renderPages(pnums, opt = {}) {
         if (opt.paren) { const [psn, pay] = parseVk(vk), ps = S[psn], pq = siyaqOf(psn, pay), fs = ps.fasls || [];
           // fasl brackets go outside the siyaq parenthesis, an enclosing fasl outside a nested one.
           // The marks are drawn left-to-right as seen (the opening mark on the right of the verse looks like ")"), so no bidi mirroring is involved
-          if (t === "w" && pos[vk] === 1 && ps.vp[pay - 1] === pn && firstWordLine(pg, vk) === li) { const o = (pq && pay === pq.s ? ")" : "") + "]".repeat(fs.filter(f => f.s === pay).length); if (o) { cls += " sqs"; par = ` data-pre="${o}"`; } }
+          if (t === "w" && pos[vk] === 1 && ps.vp[pay - 1] === pn && firstWordLine(pg, vk) === li) { const o = (pq && pay === pq.s ? ")" : "") + "]".repeat(fs.filter(f => f.s === pay).length); if (o) { cls += " sqs"; par = ` data-pre="${o}"`;
+            // a small "فصل ۱ · سیاق ۲" label above the opening mark (outer fasl first, then nested fasl, then siyaq)
+            const lb = fs.filter(f => f.s === pay).sort((a, b) => (b.e - b.s) - (a.e - a.s)).map(f => "فصل " + FA(f.n)).concat(pq && pay === pq.s ? ["سیاق " + FA(pq.n)] : []).join(" · ");
+            if (lb) { cls += " sql"; par += ` data-lbl="${lb}"`; } } }
           if (t === "e") { const c = "[".repeat(fs.filter(f => f.e === pay).length) + (pq && pay === pq.e ? "(" : ""); if (c) { cls += " sqe"; par = ` data-post="${c}"`; } } }
         if (playingVk === vk) cls += " playing";
         const glyph = qcf ? ch : (t === "e" ? `﴿${AR(parseVk(vk)[1])}﴾` : esc(text));
