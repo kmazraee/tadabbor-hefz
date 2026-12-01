@@ -712,7 +712,7 @@ select,input[type=text],input[type=search],input[type=tel],textarea{border:none;
 .sfil{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .sfil button{min-height:38px;padding:6px 16px;white-space:nowrap;flex:none}
 .slist{display:flex;flex-direction:column;background:var(--surface);border-radius:24px;padding:6px;gap:2px}
-.sitem{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;column-gap:14px;width:100%;min-height:72px;padding:10px 12px;border-radius:18px;background:none;color:var(--ink);text-align:start;position:relative;transition:background .12s}
+.sitem{display:grid;grid-template-columns:46px minmax(0,1fr);align-items:center;column-gap:14px;width:100%;min-height:72px;padding:10px 12px;border-radius:18px;background:none;color:var(--ink);text-align:start;position:relative;transition:background .12s}
 .sitem+.sitem::before{content:"";position:absolute;top:-1px;inset-inline:72px 14px;border-top:1px solid var(--line)}
 .sitem:hover,.sitem:focus-visible{background:var(--tonal)}
 .sitem:active{background:var(--tonal2)}
@@ -739,10 +739,9 @@ select,input[type=text],input[type=search],input[type=tel],textarea{border:none;
 .sprog{display:flex;flex-direction:column;gap:4px;margin-top:4px;font-size:11.5px;color:var(--muted)}
 .sprog .siyaq-strip{gap:2px}
 .sprog .siyaq-strip span{height:6px;border-radius:3px}
-.sar{font-family:var(--f-q);font-size:22px;line-height:1.6;color:var(--lapis);white-space:nowrap;padding-inline-start:4px}
 .snone{text-align:center;padding:24px 12px}
 .slist~.tag-test{font-size:11.5px}
-@media (max-width:360px){.sar{font-size:18px}.sitem{column-gap:10px;padding-inline:8px}}
+@media (max-width:360px){.sitem{column-gap:10px;padding-inline:8px}}
 @media (min-width:900px){
   html.site main[data-tab="map"]{max-width:1200px}
   html.site .qtools{grid-template-columns:repeat(3,minmax(0,220px))}
@@ -768,9 +767,8 @@ select,input[type=text],input[type=search],input[type=tel],textarea{border:none;
 .gresume b{display:block;font-size:14.5px}
 .gresume small{display:block;font-size:12.5px;color:var(--muted)}
 .glist{display:flex;flex-direction:column;background:var(--surface);border-radius:22px;padding:4px}
-.glist .sitem{min-height:64px;padding:8px 10px;column-gap:12px;grid-template-columns:42px minmax(0,1fr) auto}
+.glist .sitem{min-height:64px;padding:8px 10px;column-gap:12px;grid-template-columns:42px minmax(0,1fr)}
 .glist .sitem+.sitem::before{inset-inline:66px 12px}
-.glist .sar{font-size:20px}
 .glist .sitem.cur{background:var(--lapis-soft)}
 .glist .sitem.cur::before,.glist .sitem.cur+.sitem::before{opacity:0}
 .glist .sitem.cur .sno{color:var(--on-lapis)}
@@ -2194,8 +2192,7 @@ function surahItem(s) {
     <span class="sno num" aria-hidden="true"><span>${FA(s.n)}</span></span>
     <span class="sbody"><span class="snm"><b>${s.name}</b>${surahOpen(s.n) ? "" : `<span class="slock" aria-label="تدبر هنوز قفل است">${ICON_LOCK}</span>`}</span>
       <span class="smeta num"><span class="stype ${med ? "md" : "mk"}">${med ? "مدنی" : "مکی"}</span><span class="snums">${[FA(s.total) + " آیه", s.fasls ? FA(s.fasls.length) + " فصل" : "", FA(s.siyaqs.length) + " سیاق"].filter(Boolean).join(SEP)}</span></span>
-      ${started ? `<span class="sprog">${strip(s)}<span class="num">تدبر ${pct(p.tad)}${SEP}حفظ ${pct(p.mem)}</span></span>` : ""}</span>
-    <span class="sar" lang="ar" aria-hidden="true">${ar}</span></button>`;
+      ${started ? `<span class="sprog">${strip(s)}<span class="num">تدبر ${pct(p.tad)}${SEP}حفظ ${pct(p.mem)}</span></span>` : ""}</span></button>`;
 }
 function map() {
   const g = menuGroups().find(x => x.sec === "quran"), anyStarted = DATA.surahs.some(surahStarted);
@@ -2472,8 +2469,7 @@ function openMuNav() {
     return `<button class="sitem gs${cur ? " cur" : ""}" data-gs="${x.n}" data-n="${x.n}" data-q="${esc(normSurah(`${x.name} ${ar} ${ar.replace(/^ال/, "")}`))}"${cur ? ` aria-current="true"` : ""}>
       <span class="sno num" aria-hidden="true"><span>${FA(x.n)}</span></span>
       <span class="sbody"><span class="snm"><b>${x.name}</b>${cur ? `<span class="gcur">صفحه فعلی</span>` : ""}</span>
-        <span class="smeta num"><span class="stype ${med ? "md" : "mk"}">${med ? "مدنی" : "مکی"}</span><span class="snums">${FA(x.total)} آیه${SEP}صفحه ${FA(pageOfSurah(x.n))}</span></span></span>
-      <span class="sar" lang="ar" aria-hidden="true">${ar}</span></button>`; };
+        <span class="smeta num"><span class="stype ${med ? "md" : "mk"}">${med ? "مدنی" : "مکی"}</span><span class="snums">${FA(x.total)} آیه${SEP}صفحه ${FA(pageOfSurah(x.n))}</span></span></span></button>`; };
   const jTile = j => { const [sn, ay] = ayahAt(RUB[(j - 1) * 8]), cur = inf.juz === j;
     return `<button class="gj${cur ? " cur" : ""}" data-gj="${j}"${cur ? ` aria-current="true"` : ""}><b class="num">${FA(j)}</b><small>${S[sn].name}${ay > 1 ? " " + FA(ay) : ""}</small></button>`; };
   const box = sheet(`<div class="sheet gonav" role="dialog" aria-modal="true" aria-label="رفتن به">
