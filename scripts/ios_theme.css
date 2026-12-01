@@ -24,7 +24,8 @@ html.ios[data-theme="dark"]{
 html.ios[data-theme="sepia"]{--fill:rgba(120,100,70,.12);--fill2:rgba(120,100,70,.2);--bar-bg:rgba(251,245,231,.8);--sep:var(--line);--sh1:0 1px 2px rgba(60,40,10,.05),0 4px 16px rgba(60,40,10,.05);--sh2:0 12px 32px rgba(60,40,10,.1);--spring:cubic-bezier(.32,.72,0,1)}
 
 html.ios body{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;letter-spacing:0}
-html.ios main{gap:14px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+
+html.ios body:not(.reading) main{gap:14px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
 
 /* ---- large title header ---- */
 html.ios .topbar{gap:10px;padding-top:4px}
@@ -160,5 +161,27 @@ html.ios .stepper{padding-block:4px}
 html.ios .step.cur i{box-shadow:0 4px 12px color-mix(in srgb,var(--gold) 40%,transparent)}
 
 /* ---- the mushaf reader keeps its own look ---- */
-html.ios body.reading main{padding-top:0}
 html.ios .reader button{transform:none}
+
+/* ---- the mushaf reader keeps the exact colours and text rendering it had before the iOS look ----
+   (the iOS tokens above are reset inside .reader to the original values of each theme) */
+html.ios .reader,html.ios #wordbar{-webkit-font-smoothing:auto;
+  --paper:#EEF3EC; --surface:#FFFFFF; --ink:#17261E; --muted:#4C6055; --line:#D5E0D8;
+  --tonal:color-mix(in srgb,var(--lapis) 11%,var(--paper)); --tonal2:color-mix(in srgb,var(--lapis) 24%,var(--paper));
+  --rose:color-mix(in srgb,var(--st-due) 22%,var(--surface)); --sun:color-mix(in srgb,var(--gold) 22%,var(--surface))}
+@media (prefers-color-scheme: dark){html.ios:not([data-theme="light"]):not([data-theme="sepia"]) .reader,html.ios:not([data-theme="light"]):not([data-theme="sepia"]) #wordbar{--paper:#0F1715; --surface:#17221F; --ink:#E7EEEB; --muted:#93A39D; --line:#2A3834; --sb-ink:var(--ink)}}
+html.ios[data-theme="dark"] .reader,html.ios[data-theme="dark"] #wordbar{--paper:#0F1715; --surface:#17221F; --ink:#E7EEEB; --muted:#93A39D; --line:#2A3834; --sb-ink:var(--ink)}
+html.ios[data-theme="sepia"] .reader,html.ios[data-theme="sepia"] #wordbar{--paper:#EFE5CD; --surface:#FBF5E7; --ink:#3A2E1F; --muted:#76664F; --line:#E0D3B6}
+html.ios body.reading{-webkit-font-smoothing:auto}
+html.ios .reader,html.ios #wordbar{color:var(--ink)}
+html.ios :is(.reader,#wordbar) .card{border-radius:24px;box-shadow:none}
+html.ios :is(.reader,#wordbar) .btn-ghost{font-weight:400}
+html.ios :is(.reader,#wordbar) select{background:var(--tonal);border-radius:18px;min-height:48px;padding:12px 16px}
+html.ios .reader .tip{background:var(--lapis-soft);padding-inline-start:18px}
+html.ios .reader .tip::before{display:none}
+/* high contrast keeps working with the iOS tokens (app and reader) */
+html.ios[data-contrast="high"],html.ios[data-contrast="high"] .reader,html.ios[data-contrast="high"] #wordbar{--muted:var(--ink);--line:color-mix(in srgb,var(--ink) 45%,transparent);--sep:color-mix(in srgb,var(--ink) 45%,transparent)}
+html.ios body.reading{color:#17261E}
+@media (prefers-color-scheme: dark){html.ios:not([data-theme="light"]):not([data-theme="sepia"]) body.reading{color:#E7EEEB}}
+html.ios[data-theme="dark"] body.reading{color:#E7EEEB}
+html.ios[data-theme="sepia"] body.reading{color:#3A2E1F}
