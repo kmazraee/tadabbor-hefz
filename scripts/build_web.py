@@ -93,6 +93,8 @@ tpl = tpl.replace("/*HEFZQUIZ*/", (ROOT / "scripts/quiz_hefz.js").read_text(enco
 tpl = tpl.replace("/*ACCTALT*/", (ROOT / "scripts/acct_alt.js").read_text(encoding="utf-8"))
 tpl = tpl.replace("/*USAGE*/", (ROOT / "scripts/usage_ping.js").read_text(encoding="utf-8"))
 tpl = tpl.replace("/*PICKER*/", (ROOT / "scripts/picker.js").read_text(encoding="utf-8"))
+tpl = tpl.replace("/*IOSUI*/", (ROOT / "scripts/ios_ui.js").read_text(encoding="utf-8"))
+tpl = tpl.replace("/*IOSCSS*/", (ROOT / "scripts/ios_theme.css").read_text(encoding="utf-8"))
 tpl = tpl.replace("/*UPDBANNER*/", (ROOT / "scripts/upd_banner.js").read_text(encoding="utf-8"))
 # Persian change notes per version (CHANGELOG.md), shown in Settings › Update: [["0.18.6", ["…", …]], …]; "next" = not yet released
 _changes, _cur = [], None
