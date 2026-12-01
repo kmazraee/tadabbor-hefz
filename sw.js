@@ -16,7 +16,16 @@ self.addEventListener("fetch", e => {
   // The old address /prototype/ (bookmarks, installed copies): to the app at the site root, also without internet
   if (r.mode === "navigate" && /\/prototype\/(index\.html)?$/.test(u.pathname)) { e.respondWith(Response.redirect(new URL("./", location.href).href + u.search, 301)); return; }
   // The page itself: always the newest from the server, the saved copy when offline
-  if (r.mode === "navigate") { e.respondWith(fetch(r).then(res => keep(r, res)).catch(() => saved(r).then(x => x || saved(new URL("./", location.href).href)))); return; }
+  // On a very slow connection, the saved copy after 6 s instead of waiting without end (the new page is still saved when it arrives)
+  if (r.mode === "navigate") {
+    const old = () => saved(r).then(x => x || saved(new URL("./", location.href).href));
+    const net = fetch(r).then(res => keep(r, res));
+    e.respondWith(new Promise((ok, no) => {
+      const t = setTimeout(() => old().then(x => x && ok(x)), 6000);
+      net.then(res => { clearTimeout(t); ok(res); }, () => { clearTimeout(t); old().then(x => x ? ok(x) : no(new Error("offline"))); });
+    }));
+    return;
+  }
   // Recitation saved with a surah: from the device; everything else of it streams as before
   if (u.hostname === "everyayah.com") { e.respondWith(caches.open(KEEP).then(c => c.match(r.url)).then(hit => hit || fetch(r))); return; }
   const mine = u.origin === location.origin && DATA.test(u.pathname);
