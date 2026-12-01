@@ -73,6 +73,30 @@ jobs:
           name: tadabbor-hefz-apk
           path: tadabbor-hefz-v*.apk
 
+      - name: Release notes (Persian changes from CHANGELOG.md)
+        env:
+          SIGNED_NOTE: ${{ env.KIND == 'release' && 'امضاشده با کلید اصلی (دائمی). اگر نسخه ۰٫۷٫۰ یا بالاتر را دارید، مستقیم روی آن نصب کنید. از این نسخه به بعد به‌روزرسانی از داخل خود برنامه انجام می‌شود. اگر نسخه ۰٫۶٫۱ یا قدیمی‌تر را دارید، یک بار از تنظیمات پشتیبان بگیرید، برنامه قبلی را پاک کنید، این نسخه را نصب و پشتیبان را بازیابی کنید.' || 'امضاشده با کلید موقت؛ برای نصب مستقیم. برای کافه‌بازار نسخه‌ای با کلید انتشار ساخته می‌شود.' }}
+        run: |
+          # The section for this version, or «در دست انتشار» if the heading was not renamed yet.
+          # The app reads the lines between <!--changes--> and <!--/changes--> to show what a new version brings.
+          python3 - <<'PY'
+          import os, re
+          v = os.environ["VERSION"]
+          txt = re.sub(r"<!--.*?-->", "", open("CHANGELOG.md", encoding="utf-8").read(), flags=re.S)
+          secs = {}
+          for part in re.split(r"^## ", txt, flags=re.M)[1:]:
+              head, _, body = part.partition("\n")
+              secs[head.strip()] = [l for l in body.splitlines() if l.startswith("- ")]
+          items = secs.get(v) or secs.get("در دست انتشار") or []
+          out = [f"حفظ تدبری نسخه {v}", ""]
+          if items:
+              out += ["### تغییرات این نسخه", "<!--changes-->", *items, "<!--/changes-->", ""]
+          out += ["### نصب", "- " + os.environ["SIGNED_NOTE"],
+                  "- کاملاً آفلاین؛ قلم مصحف عثمان طه بعد از نصب یک بار روی گوشی ذخیره می‌شود. ترتیل و درس‌ها اینترنت لازم دارند."]
+          open("release-notes.md", "w", encoding="utf-8").write("\n".join(out) + "\n")
+          PY
+          cat release-notes.md
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
@@ -82,7 +106,4 @@ jobs:
           prerelease: false
           make_latest: true
           files: tadabbor-hefz-v*.apk
-          body: |
-            حفظ تدبری نسخه ${{ env.VERSION }}
-            - ${{ env.KIND == 'release' && 'امضاشده با کلید اصلی (دائمی). اگر نسخه ۰٫۷٫۰ یا بالاتر را دارید، مستقیم روی آن نصب کنید. از این نسخه به بعد به‌روزرسانی از داخل خود برنامه انجام می‌شود. اگر نسخه ۰٫۶٫۱ یا قدیمی‌تر را دارید، یک بار از تنظیمات پشتیبان بگیرید، برنامه قبلی را پاک کنید، این نسخه را نصب و پشتیبان را بازیابی کنید.' || 'امضاشده با کلید موقت؛ برای نصب مستقیم. برای کافه‌بازار نسخه‌ای با کلید انتشار ساخته می‌شود.' }}
-            - کاملاً آفلاین؛ قلم مصحف عثمان طه بعد از نصب یک بار روی گوشی ذخیره می‌شود. ترتیل و درس‌ها اینترنت لازم دارند.
+          body_path: release-notes.md

@@ -5381,6 +5381,9 @@ async function checkUpdates(silent) {
     const apk = rel && (rel.assets || []).find(a => /\.apk$/i.test(a.name));
     upd.app = rel && newer(rel.tag_name, VERSION) ? {v: rel.tag_name.replace(/^v/, ""), url: apk ? apk.browser_download_url : rel.html_url, page: rel.html_url,
       name: apk ? apk.name : "", size: apk ? apk.size : 0, date: rel.published_at || (apk && apk.updated_at) || "", test: rel.prerelease} : null;
+    // What changed in every release newer than this one (Persian notes from each release text; see CHANGELOG.md)
+    if (upd.app) upd.app.notes = (list || []).filter(r => !r.draft && r.tag_name && newer(r.tag_name, VERSION)).sort((a, b) => newer(a.tag_name, b.tag_name) ? -1 : 1)
+      .map(r => [r.tag_name.replace(/^v/, ""), relNotes(r.body)]).filter(x => x[1].length);
   }).catch(() => { upd.err = true; }));
   await Promise.all(jobs);
   upd.state = "done"; cfg.lastUpdateCheck = Date.now(); saveCfg();
@@ -5425,7 +5428,8 @@ function updBox() {
     <p class="small">نسخه برنامه ${FA(VERSION)} · محتوای سیاق‌ها ${built}</p>
     ${upd.app ? appUpdHtml() : ""}
     ${upd.meta ? `<div class="help"><b>محتوای تازه آماده است.</b> ${names.length ? "سوره‌های تغییرکرده: " + esc(names.join("، ")) + "." : ""} پیشرفت شما حفظ می‌شود.<div class="row" style="margin-top:6px"><button class="btn-main small" id="upd-apply">دریافت محتوا</button></div></div>` : ""}
-    <button id="upd-check" ${upd.state === "checking" ? "disabled" : ""}>${upd.state === "checking" ? "در حال بررسی…" : "بررسی به‌روزرسانی"}</button></div>`;
+    <button id="upd-check" ${upd.state === "checking" ? "disabled" : ""}>${upd.state === "checking" ? "در حال بررسی…" : "بررسی به‌روزرسانی"}</button>
+    ${updHistory()}</div>`;
 }
 // ---------- in-app update: download the new APK with a progress bar, then Android's install window ----------
 const shamsi = d => { try { return new Date(d).toLocaleDateString("fa-IR", {year: "numeric", month: "long", day: "numeric"}); } catch (e) { return ""; } };
@@ -5438,6 +5442,7 @@ function appUpdHtml() {
     error: "دانلود کامل نشد" + (d.why ? "؛ " + esc(d.why) : "") + "."}[d.state] || "";
   return `<div class="help upd-app"><b>نسخه ${FA(a.v)} برنامه منتشر شده است${a.test ? " (آزمایشی)" : ""}.</b>
     <div class="upd-meta small">${size ? `<span>حجم: <b class="num">${fmtMB(size)} مگابایت</b></span>` : ""}${a.date ? `<span>تاریخ انتشار: <b>${esc(shamsi(a.date))}</b></span>` : ""}<span>نسخه فعلی: <b class="num">${FA(VERSION)}</b></span></div>
+    ${notesHtml(a.notes, "تغییرات نسخه تازه")}
     ${d.state === "run" || d.state === "done" ? `<div class="bar" data-updbar><i style="width:${pct}%;background:var(--gold)"></i></div>` : ""}
     ${msg ? `<p class="small upd-msg${d.state === "error" ? " dl-why" : ""}">${msg}</p>` : ""}
     <div class="row">${!IS_APP ? `<a class="small" href="${esc(a.page || a.url)}" target="_blank" rel="noopener">صفحه دانلود</a>`

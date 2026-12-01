@@ -30,10 +30,42 @@ const ubLater = {app: "", meta: ""};          // what the user put off in this r
 .ub-acts{display:flex;gap:10px;margin-top:4px}
 .ub-acts button{flex:1;min-height:48px}
 @media (min-width:720px){.ub-layer{justify-content:center;align-items:center}.ub-panel{border-radius:28px;max-width:420px;animation:ubFade .2s ease-out}}
+.ub-notes{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.8}
+.ub-notes ul{margin:0;padding-inline-start:20px}
+.ub-notes li{margin:2px 0}
+.ub-nv{font-size:13px;font-weight:700;color:var(--muted);margin-top:4px}
+.ub-hist{display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px;margin-top:2px}
+.ub-old summary{cursor:pointer;font-size:14px;color:var(--lapis,var(--gold));font-weight:700;padding:4px 0}
+.ub-old[open] summary{margin-bottom:4px}
+.ub-panel .ub-notes{max-height:34vh;overflow:auto;padding:12px 14px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
 @keyframes ubIn{from{opacity:0;transform:translateY(-6px)}}
 @keyframes ubUp{from{transform:translateY(100%)}}
 @keyframes ubFade{from{opacity:0}}`;
   document.head.appendChild(css);
+}
+// ---------- change notes, in Persian ----------
+// CHANGES comes from CHANGELOG.md at build time: what changed in this version and the ones before it.
+// A newer release's notes come from its GitHub release text, between <!--changes--> and <!--/changes--> (written by the
+// Android workflow from the same CHANGELOG.md), so this copy of the app can show what the next one brings.
+const CHANGES = /*CHANGES*/[];
+function relNotes(body) {
+  const m = String(body || "").match(/<!--\s*changes\s*-->([\s\S]*?)<!--\s*\/changes\s*-->/);
+  return m ? m[1].split(/\r?\n/).map(l => l.trim()).filter(l => /^[-*•]\s+/.test(l)).map(l => l.replace(/^[-*•]\s+/, "")) : [];
+}
+// [[version, [items]], …] as a list; one version shows without its heading
+function notesHtml(list, title) {
+  list = (list || []).filter(x => x[1] && x[1].length); if (!list.length) return "";
+  const one = list.length === 1;
+  return `<div class="ub-notes">${title ? `<b class="ub-nt">${title}${one ? ` <span class="num">(${FA(list[0][0])})</span>` : ""}</b>` : ""}
+    ${list.map(([v, items]) => `${one ? "" : `<span class="ub-nv num">نسخه ${FA(v)}</span>`}<ul>${items.map(t => `<li>${esc(t)}</li>`).join("")}</ul>`).join("")}</div>`;
+}
+// Settings › Update: what this version changed, and the earlier versions folded underneath
+function updHistory() {
+  const rel = CHANGES.filter(x => x[0] !== "next" && !newer(x[0], VERSION));
+  const cur = rel.find(x => x[0] === VERSION), old = rel.filter(x => x !== cur);
+  if (!cur && !old.length) return "";
+  return `<div class="ub-hist">${cur ? notesHtml([cur], "تازه‌های همین نسخه") : ""}
+    ${old.length ? `<details class="ub-old"><summary>تغییرات نسخه‌های قبلی</summary>${notesHtml(old.slice(0, 12))}</details>` : ""}</div>`;
 }
 const UB_ICON = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v10m0 0l-4-4m4 4l4-4M5 18.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // Banner html for the top of home ("" when there is nothing new or the user said «بعداً»)
@@ -64,6 +96,7 @@ function updAsk(kind) {
       <p>نسخه تازه «حفظ تدبری» منتشر شده است. با تأیید شما دانلود می‌شود و بعد پنجره نصب اندروید باز می‌شود.</p>
       <dl class="ub-facts"><dt>نسخه فعلی</dt><dd class="num">${FA(VERSION)}</dd><dt>نسخه تازه</dt><dd class="num">${FA(a.v)}${a.test ? " (آزمایشی)" : ""}</dd>
         ${a.size ? `<dt>حجم دانلود</dt><dd class="num">${fmtMB(a.size)} مگابایت</dd>` : ""}${a.date ? `<dt>تاریخ انتشار</dt><dd>${esc(shamsi(a.date))}</dd>` : ""}</dl>
+      ${notesHtml(a.notes, "چه چیزهایی تغییر کرده")}
       <p class="small muted">داده‌ها، یادداشت‌ها و پیشرفت شما با به‌روزرسانی پاک نمی‌شود.</p>`;
   } else {
     const names = upd.changed.map(n => (m.surahs[n - 1] || {}).name).filter(Boolean);
