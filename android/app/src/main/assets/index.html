@@ -2947,16 +2947,53 @@ window.__media = act => {
   else if (act === "prev") mpSkip(-1);
   else if (act === "stop") stopAll();
 };
+// The player's picture (album art): the name of the surah being recited, large and very faint on a dark green ground.
+// Android 13+ and One UI draw it as the background of the media card in the notification shade and on the lock screen;
+// older Android shows it as the notification's picture. Drawn here with the Quran font (the browser shapes the Arabic),
+// once per surah, as a small JPEG.
+const mediaArtUrl = {};
+function drawMediaArt(name, fam) {
+  const W = 600, cv = document.createElement("canvas"); cv.width = cv.height = W;
+  const g = cv.getContext("2d"), m = W / 2;
+  const bg = g.createLinearGradient(0, 0, W, W); bg.addColorStop(0, "#173F31"); bg.addColorStop(1, "#06110D");
+  g.fillStyle = bg; g.fillRect(0, 0, W, W);
+  const glow = g.createRadialGradient(m, m, 0, m, m, W * .62); glow.addColorStop(0, "rgba(58,128,95,.42)"); glow.addColorStop(1, "rgba(58,128,95,0)");
+  g.fillStyle = glow; g.fillRect(0, 0, W, W);
+  // a faint eight-pointed star behind the name
+  g.save(); g.translate(m, m); g.strokeStyle = "rgba(214,190,130,.08)"; g.lineWidth = 2;
+  for (const r of [0, Math.PI / 4]) { g.save(); g.rotate(r); g.strokeRect(-W * .3, -W * .3, W * .6, W * .6); g.restore(); }
+  g.beginPath(); g.arc(0, 0, W * .2, 0, Math.PI * 2); g.stroke(); g.restore();
+  // the name
+  g.direction = "rtl"; g.textAlign = "center"; g.textBaseline = "alphabetic";
+  let fs = 180; g.font = `${fs}px ${fam}`;
+  const w = g.measureText(name).width; if (w > W * .76) { fs = Math.floor(fs * W * .76 / w); g.font = `${fs}px ${fam}`; }
+  const mt = g.measureText(name), asc = mt.actualBoundingBoxAscent || fs * .7, dsc = mt.actualBoundingBoxDescent || fs * .3;
+  g.shadowColor = "rgba(160,220,185,.25)"; g.shadowBlur = 18;
+  g.fillStyle = "rgba(232,243,236,.2)"; g.fillText(name, m, m + (asc - dsc) / 2);
+  return cv.toDataURL("image/jpeg", .86);
+}
+function mediaArtFor(sn) {
+  if (sn in mediaArtUrl) return mediaArtUrl[sn];
+  mediaArtUrl[sn] = "";
+  const name = AR_NAMES[sn - 1] || S[sn].name, fam = '"Amiri Quran","Amiri",serif';
+  const loaded = document.fonts && document.fonts.load ? document.fonts.load(`100px ${fam}`, name).catch(() => {}) : Promise.resolve();
+  loaded.then(() => { try { mediaArtUrl[sn] = drawMediaArt(name, fam); } catch (e) { return; } mediaSync(); });
+  return "";
+}
 function mediaSync() {
-  const c = mp.cur, md = mpMode();
+  const c = mp.cur, md = mpMode(), art = c ? mediaArtFor(c[0]) : "";
   const info = c ? {playing: !!mp.playing, title: "سوره " + S[c[0]].name + " · آیه " + FA(c[1]) + (mp.phase === "tr" ? " (ترجمه)" : ""),
     artist: md === "tr" || mp.phase === "tr" ? reciterName(mpVoice()) : reciterName(cfg.reciter), album: "حفظ تدبری",
-    prev: !!prevV(...c), next: !!nextV(...c)} : null;
+    prev: !!prevV(...c), next: !!nextV(...c), art: art ? "s" + c[0] : ""} : null;
   const j = JSON.stringify(info);
   if (j === mediaSync.last) return;
   mediaSync.last = j;
   if (IS_APP) {
-    try { if (info && Android.mediaState) Android.mediaState(j); else if (!info && Android.mediaStop) Android.mediaStop(); } catch (e) {}
+    try {
+      // the picture goes over once per surah; the state then only names it
+      if (info && info.art && mediaSync.artSent !== info.art && Android.mediaArt) { Android.mediaArt(info.art, art); mediaSync.artSent = info.art; }
+      if (info && Android.mediaState) Android.mediaState(j); else if (!info && Android.mediaStop) Android.mediaStop();
+    } catch (e) {}
     return;
   }
   const ms = navigator.mediaSession; if (!ms) return;
@@ -2969,7 +3006,7 @@ function mediaSync() {
     }
     if (!info) { ms.metadata = null; ms.playbackState = "none"; return; }
     ms.metadata = new MediaMetadata({title: info.title, artist: info.artist, album: info.album,
-      artwork: [{src: "icon-512.png", sizes: "512x512", type: "image/png"}]});
+      artwork: [art ? {src: art, sizes: "600x600", type: "image/jpeg"} : {src: "icon-512.png", sizes: "512x512", type: "image/png"}]});
     ms.playbackState = info.playing ? "playing" : "paused";
   } catch (e) {}
 }

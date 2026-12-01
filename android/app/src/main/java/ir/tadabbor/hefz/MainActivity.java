@@ -179,6 +179,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void mediaState(String json) { MediaPlayback.update(getApplicationContext(), json); }
 
+        /** The player's picture for a surah (its name, faint, drawn by the page): a data: URL of a JPEG, named by key */
+        @JavascriptInterface
+        public void mediaArt(String key, String dataUrl) { MediaPlayback.art(key, dataUrl); }
+
         /** Recitation stopped or finished: remove the media notification */
         @JavascriptInterface
         public void mediaStop() { MediaPlayback.stop(); }
