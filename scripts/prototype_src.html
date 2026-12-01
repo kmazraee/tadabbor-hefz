@@ -1423,10 +1423,12 @@ function fitPages(root) {
 }
 
 // Where the Quran page has to end on the reader screen (in viewport pixels): just above the player card when it is shown,
-// otherwise above the bottom bar (when it is up) or the screen's edge
+// otherwise above the bottom bar (when it is up) or the screen's edge.
+// The solid strip behind the player (body.reading.has-pl::after) reaches 10px above the card, so the page has to stop
+// above the strip, not just above the card: otherwise the bottom of the page pill (juz · page · hizb) is cut off by it.
 function readerFloor() {
   const b = document.body.classList, el = document.getElementById("player");
-  if (b.contains("has-pl") && el && !el.hidden) { const r = el.getBoundingClientRect(); return r.bottom - (plSync.h0 || r.height) - 8; }
+  if (b.contains("has-pl") && el && !el.hidden) { const r = el.getBoundingClientRect(); return r.bottom - (plSync.h0 || r.height) - 16; }
   const t = document.querySelector(".tabs");
   if (b.contains("chrome") && t && !IS_SITE) return t.getBoundingClientRect().top - 8;
   return window.innerHeight - 12;
