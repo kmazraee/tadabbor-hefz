@@ -398,6 +398,7 @@ footer.note{font-size:12px;color:var(--muted);text-align:center}
 .mw.sel,.me.sel{background:var(--gold-soft)}
 .mw.playing,.me.playing{background:var(--lapis-soft)}
 /* a tap on a verse must not start the phone's text selection (Copy / Select all bar) */
+.reader .mpage{margin-inline:auto}
 .mpage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 /* the playing / selected verse is one continuous band per line (hlBands), not a box around each word */
 .mline{position:relative;isolation:isolate}
@@ -471,19 +472,27 @@ body.reading .mpage.nomarks .mmark{display:none}
 .mpop-g button:hover,.mpop-g button:focus-visible{background:var(--lapis-soft)}
 .mpop-g svg{width:28px;height:28px;color:var(--gold)}
 @keyframes popIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.pcard{gap:0;padding:6px 8px;border-radius:22px}
-/* the reader's player: one slim row (verse + reciter, previous, play/pause, next, options); options open in a sheet above it */
+.pcard{gap:4px;padding:8px 10px;border-radius:22px}
+/* the reader's player, two rows and nothing cut short:
+   top: the reciter (whole name, a chip that opens the reciter list) and the options button;
+   bottom: where playback is (verse, how far, siyaq/fasl in red; may take two lines) and previous / play / next */
+.pc-top{display:flex;align-items:center;gap:6px}
+.pc-who{flex:1;min-width:0}
 .pc-main{display:flex;align-items:center;gap:2px;min-height:52px}
-.pc-now{flex:1;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:1px}
-.pc-where{border:none;background:none;color:var(--ink);padding:2px 6px;min-height:24px;text-align:start;line-height:1.45;border-radius:10px;display:block;width:100%}
-.pc-where b{display:block;font-size:12.5px;font-weight:600;color:var(--muted);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-/* reciter chip on the bar (the shared picker's field, made small) */
-.pc-who .pk-btn{min-height:36px;padding:3px 8px 3px 4px;gap:6px;border-radius:999px;background:var(--tonal);font-size:14px;font-weight:700;width:auto;max-width:100%}
-.pc-who .pk-btn .pk-bv{gap:7px}
-.pc-who .pk-btn .pk-av{width:28px;height:28px;font-size:13px}
+.pc-where{flex:1;min-width:0;border:none;background:none;color:var(--ink);padding:2px 6px;min-height:44px;text-align:start;line-height:1.5;border-radius:10px;display:flex;align-items:center}
+.pc-where b{display:flex;flex-wrap:wrap;column-gap:6px;font-size:13px;font-weight:600;color:var(--muted);min-width:0;overflow-wrap:anywhere}
+.pc-where b>*{min-width:0}
+/* reciter chip on the bar (the shared picker's field): the full name, wrapping to a second line if it must */
+.pc-who .pk-btn{min-height:42px;padding:4px 10px 4px 6px;gap:8px;border-radius:999px;background:var(--tonal);font-size:15px;font-weight:700;width:100%}
+.pc-who .pk-btn .pk-bv{gap:8px}
+.pc-who .pk-btn .pk-av{width:32px;height:32px;font-size:14px}
+.pc-who .pk-btn .pk-bt{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.35}
 .pc-who .pk-btn .pk-bt small{display:none}
-.pc-who .pk-btn .pk-chev{width:16px;height:16px}
-.pc-who select:not(.pk-native){max-width:100%;font-size:14px}
+/* the part of the name in brackets (ترتیل / تحقیق / ...) is part of the name here, so it stays */
+.pc-who .pk-btn .pk-bt small.pk-sub{display:inline;font-size:13px;font-weight:600;margin-inline-start:4px}
+.pc-who .pk-btn .pk-bt small.pk-sub::before{content:"("}.pc-who .pk-btn .pk-bt small.pk-sub::after{content:")"}
+.pc-who .pk-btn .pk-chev{width:18px;height:18px}
+.pc-who select:not(.pk-native){width:100%;font-size:15px}
 /* which siyaq (and fasl, where the surah has them) the verse being recited belongs to; red like the siyaq marks in the mushaf */
 .pc-sf{color:var(--sq-par);font-weight:700;font-style:normal}
 .pl-sf{margin:-2px 0 0;font-size:13px;color:var(--muted)}
@@ -1368,7 +1377,7 @@ function firstWordLine(pg, vk) { return pg.lines.findIndex(l => l.some(w => w[3]
 // Fit every page line to the page width (the mushaf is a fixed 15-line layout)
 function fitPages(root) {
   const base = 20, pages = [...(root || document).querySelectorAll(".mpage")].map(p => ({p, lines: [...p.querySelectorAll(".mline:not(.center)")]})).filter(x => x.lines.length);
-  pages.forEach(x => { x.p.style.fontSize = base + "px"; });
+  pages.forEach(x => { x.p.style.fontSize = base + "px"; x.p.style.maxWidth = ""; });
   pages.forEach(x => {
     x.avail = x.lines[0].clientWidth;
     x.maxW = 0;
@@ -1382,19 +1391,43 @@ function fitPages(root) {
   });
   pages.forEach(x => { if (x.maxW > 0 && x.avail > 0) x.p.style.fontSize = Math.min(base * x.avail / x.maxW * 0.97, 44) + "px"; });
   // The reader page spreads its 15 lines over the screen height, like a printed page (never tighter than the line-height setting)
+  // It is laid out in the space between the top bar and the player card (or the bottom bar), so no line, and not the
+  // footer (juz · page · hizb), ever ends up under the player: the lines close up a little first, and if the page still
+  // does not fit (short screen, bottom bar shown) the text is made a little smaller.
   pages.forEach(x => {
     x.p.style.removeProperty("--q-lh");
     if (!x.p.closest(".reader")) return;
-    const rows = x.p.querySelectorAll(".mline").length, fs = parseFloat(x.p.style.fontSize) || base;
-    const bar = document.querySelector(".reader .rbar"), foot = x.p.querySelector(".mfoot2");
-    // with the player card shown the page is laid out in the space above it, so the footer (juz · page · hizb) stays in view
-    const pl = document.body.classList.contains("has-pl") ? (plSync.h0 || 0) + 24 : 0;
-    const room = window.innerHeight - (bar ? bar.offsetHeight : 48) - (foot ? foot.offsetHeight + 10 : 0) - 24 - pl;
+    const rows = x.p.querySelectorAll(".mline").length; let fs = parseFloat(x.p.style.fontSize) || base;
+    const foot = x.p.querySelector(".mfoot2"), pl = document.body.classList.contains("has-pl");
     const q = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--q-lh")) || 1.9;
-    // under the player the lines may close up a little (down to 1.6) so the whole page, footer included, fits above it
-    if (rows >= 8 && room > 0) x.p.style.setProperty("--q-lh", Math.max(pl ? Math.min(q, 1.6) : q, Math.min(room / rows / fs, 2.7)).toFixed(3));
+    const minLh = pl ? Math.min(q, 1.6) : q, floor = readerFloor();
+    const top = x.p.getBoundingClientRect().top + window.scrollY;
+    const room = floor - top - (foot ? foot.offsetHeight + 10 : 0) - 8;
+    if (rows < 8 || room <= 0) return;
+    // smaller text keeps its proportions: the page gets narrower with it (centred), so the words keep their spacing
+    const w0 = x.p.offsetWidth, fs0 = fs, shrink = f => { fs = Math.max(f, fs0 * 0.35); x.p.style.fontSize = fs + "px"; x.p.style.maxWidth = Math.floor(w0 * fs / fs0) + "px"; };
+    let lh = Math.min(room / rows / fs, 2.7);
+    if (lh < minLh) { shrink(room / rows / minLh); lh = minLh; }
+    x.p.style.setProperty("--q-lh", lh.toFixed(3));
+    // the banner and the line boxes are not exactly rows × line height: measure and take off what still sticks out
+    const end = (foot || x.p).getBoundingClientRect().bottom + window.scrollY, over = end - floor;
+    if (over > 0.5) {
+      let lh2 = lh - over / rows / fs;
+      if (lh2 < minLh) { shrink(fs * (rows * fs * lh - over) / (rows * fs * lh)); lh2 = minLh; }
+      x.p.style.setProperty("--q-lh", Math.max(lh2, minLh).toFixed(3));
+    }
   });
   hlBands();
+}
+
+// Where the Quran page has to end on the reader screen (in viewport pixels): just above the player card when it is shown,
+// otherwise above the bottom bar (when it is up) or the screen's edge
+function readerFloor() {
+  const b = document.body.classList, el = document.getElementById("player");
+  if (b.contains("has-pl") && el && !el.hidden) { const r = el.getBoundingClientRect(); return r.bottom - (plSync.h0 || r.height) - 8; }
+  const t = document.querySelector(".tabs");
+  if (b.contains("chrome") && t && !IS_SITE) return t.getBoundingClientRect().top - 8;
+  return window.innerHeight - 12;
 }
 
 // ---------- Persian translation (bundled with the app, loaded on demand) ----------
@@ -2374,6 +2407,8 @@ function wireMushaf(v) {
     // a tap on the page outside the words shows or hides the bottom bar (the player stays)
     if (selVk) { closeWordbar(); return; }
     document.body.classList.toggle("chrome");
+    // the player moves up above the bottom bar (or back down): lay the page out again in the space left once it has moved
+    clearTimeout(fitPages.t); fitPages.t = setTimeout(() => fitPages(), 240);
   });
   v.querySelector("#mu-nav").addEventListener("click", openMuNav);
   wireMuPlay();
@@ -2643,7 +2678,7 @@ function mpBar() {
   const noFasl = cfg.mpEnd === "fasl" && !(S[base[0]].fasls || []).length;
   const until = cfg.mpEnd === "ayah" ? "فقط همین آیه" : (cfg.mpEnd === "to" ? "" : "آخر ") + (noFasl ? "سوره" : endName);
   const md = mpMode(), who = md === "tr" ? reciterName(mpVoice()) : reciterName(cfg.reciter) + (md === "artr" ? " + ترجمه" : "");
-  const where = c ? `${S[c[0]].name}: ${FA(c[1])}${mp.phase === "tr" ? " · ترجمه" : ""}${mp.round > 1 ? " · دور " + FA(mp.round) : ""}${mp.waiting ? " · مکث…" : ""}` : `از ${S[base[0]].name}: ${FA(base[1])}`;
+  const where = c ? `${S[c[0]].name}: ${FA(c[1])}${mp.phase === "tr" ? "، ترجمه" : ""}${mp.round > 1 ? "، دور " + FA(mp.round) : ""}${mp.waiting ? "، مکث…" : ""}` : `از ${S[base[0]].name}: ${FA(base[1])}`;
   const sub = [who, (cfg.rate || 1) !== 1 ? FA(String(cfg.rate)) + "×" : "", "تا " + (cfg.mpEnd === "ayah" ? "همین آیه" : until)].filter(Boolean).join(" · ");
   const sf = sfLabel(base[0], base[1]);   // follows the verse being recited (or the one playback will start from)
   const line = [where, (cfg.rate || 1) !== 1 ? FA(String(cfg.rate)) + "×" : "", "تا " + (cfg.mpEnd === "ayah" ? "همین آیه" : until)].filter(Boolean).join(c ? "، " : " ");
@@ -2652,12 +2687,13 @@ function mpBar() {
     : `<select id="mp-qr" aria-label="قاری">${reciterOptions(cfg.reciter)}</select>`;
   const ICON_NEXT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l9 7-9 7zM3 5l9 7-9 7z" fill="currentColor"/></svg>`, ICON_PREV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-9 7 9 7zM21 5l-9 7 9 7z" fill="currentColor"/></svg>`;
   return `<div class="player pcard" id="player" role="region" aria-label="پخش ${MP_MODES.find(x => x[0] === md)[1]}">
+    <div class="pc-top"><div class="pc-who">${quick}</div>
+      <button class="pc-btn" id="mp-set" aria-label="گزینه‌های پخش: سرعت، تکرار، تا کجا" aria-expanded="${mp.open}">${SVG_SLIDERS}${cfg.mpRep !== 1 ? `<i class="num">${cfg.mpRep ? FA(cfg.mpRep) : "∞"}</i>` : ""}</button></div>
     <div class="pc-main">
-      <div class="pc-now"><button class="pc-where" data-mpopen aria-label="${esc(where + (sf ? "، " + sf : "") + "، " + sub)}. گزینه‌های پخش"><b class="num" aria-live="polite">${sf ? esc(where) + (c ? "، " : " ") + `<em class="pc-sf">${sf}</em>` + esc(line.slice(where.length)) : esc(line)}</b></button><div class="pc-who">${quick}</div></div>
+      <button class="pc-where" data-mpopen aria-label="${esc(where + (sf ? "، " + sf : "") + "، " + sub)}. گزینه‌های پخش"><b class="num" aria-live="polite"><span>${esc(line)}</span>${sf ? `<em class="pc-sf">${sf}</em>` : ""}</b></button>
       <button class="pc-btn" id="mp-next" aria-label="آیه بعد">${ICON_NEXT}</button>
       <button class="pc-btn pc-play" id="mp-play" aria-label="${mp.playing ? "مکث" : "پخش"}">${mp.playing ? SVG_PAUSE : SVG_PLAY}</button>
       <button class="pc-btn" id="mp-prev" aria-label="آیه قبل">${ICON_PREV}</button>
-      <button class="pc-btn" id="mp-set" aria-label="گزینه‌های پخش: سرعت، تکرار، تا کجا" aria-expanded="${mp.open}">${SVG_SLIDERS}${cfg.mpRep !== 1 ? `<i class="num">${cfg.mpRep ? FA(cfg.mpRep) : "∞"}</i>` : ""}</button>
     </div>
     ${mp.open ? `<div class="pl-scrim" data-mpclose></div><div class="pl-set" role="dialog" aria-label="گزینه‌های پخش">
       <div class="pl-head"><b>گزینه‌های پخش</b><button class="icon-btn btn-ghost" data-mpclose aria-label="بستن">✕</button></div>
