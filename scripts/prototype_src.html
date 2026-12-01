@@ -484,6 +484,10 @@ body.reading .mpage.nomarks .mmark{display:none}
 .pc-who .pk-btn .pk-bt small{display:none}
 .pc-who .pk-btn .pk-chev{width:16px;height:16px}
 .pc-who select:not(.pk-native){max-width:100%;font-size:14px}
+/* which siyaq (and fasl, where the surah has them) the verse being recited belongs to; red like the siyaq marks in the mushaf */
+.pc-sf{color:var(--sq-par);font-weight:700;font-style:normal}
+.pl-sf{margin:-2px 0 0;font-size:13px;color:var(--muted)}
+.pl-sf b{color:var(--sq-par)}
 .pc-btn{border:none;background:none;color:var(--ink);width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:50%;flex:none;position:relative}
 .pc-btn svg{width:24px;height:24px}
 .pc-play{width:48px;height:48px;background:var(--lapis);color:var(--on-lapis)}
@@ -2621,6 +2625,12 @@ const SVG_STOP = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4.5" y="4
 const SVG_SLIDERS = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="var(--surface)"/><circle cx="15" cy="12" r="2.2" fill="var(--surface)"/><circle cx="8" cy="17" r="2.2" fill="var(--surface)"/></svg>`;
 const SVG_REPEAT = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l3 3-3 3"/><path d="M4 11V9a3 3 0 0 1 3-3h13"/><path d="M7 21l-3-3 3-3"/><path d="M20 13v2a3 3 0 0 1-3 3H4"/></svg>`;
 const REP1 = [1, 2, 3, 5, 7, 10, 0];
+// "سیاق ۳، فصل ۱" for a verse (the fasl part only where the surah has fasls); a comma, not " · ", which reads like the Persian zero
+function sfLabel(sn, ay) {
+  const s = S[sn], q = siyaqOf(sn, ay); if (!q) return "";
+  const f = faslOf(s, q);
+  return "سیاق " + FA(q.n) + (f ? "، فصل " + FA(f.n) : "");
+}
 // The player card: always shown at the bottom of the Quran page (ready to play from the selected verse or the top of the page), with the reciter on it; also started from ▶ in the top bar
 function mpBar() {
   const c = mp.cur;
@@ -2631,6 +2641,7 @@ function mpBar() {
   const md = mpMode(), who = md === "tr" ? reciterName(mpVoice()) : reciterName(cfg.reciter) + (md === "artr" ? " + ترجمه" : "");
   const where = c ? `${S[c[0]].name}: ${FA(c[1])}${mp.phase === "tr" ? " · ترجمه" : ""}${mp.round > 1 ? " · دور " + FA(mp.round) : ""}${mp.waiting ? " · مکث…" : ""}` : `از ${S[base[0]].name}: ${FA(base[1])}`;
   const sub = [who, (cfg.rate || 1) !== 1 ? FA(String(cfg.rate)) + "×" : "", "تا " + (cfg.mpEnd === "ayah" ? "همین آیه" : until)].filter(Boolean).join(" · ");
+  const sf = sfLabel(base[0], base[1]);   // follows the verse being recited (or the one playback will start from)
   const line = [where, (cfg.rate || 1) !== 1 ? FA(String(cfg.rate)) + "×" : "", "تا " + (cfg.mpEnd === "ayah" ? "همین آیه" : until)].filter(Boolean).join(c ? "، " : " ");
   // the reciter (or, for translation only, the translation voice) can be changed right on the bar: a picker field styled as a chip
   const quick = md === "tr" ? `<select id="mp-qv" aria-label="صدای ترجمه گویا">${RECITERS.filter(x => x[3] === "fa").map(([v, l]) => `<option value="${v}" ${mpVoice() === v ? "selected" : ""}>${l}</option>`).join("")}</select>`
@@ -2638,7 +2649,7 @@ function mpBar() {
   const ICON_NEXT = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5l9 7-9 7zM3 5l9 7-9 7z" fill="currentColor"/></svg>`, ICON_PREV = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5l-9 7 9 7zM21 5l-9 7 9 7z" fill="currentColor"/></svg>`;
   return `<div class="player pcard" id="player" role="region" aria-label="پخش ${MP_MODES.find(x => x[0] === md)[1]}">
     <div class="pc-main">
-      <div class="pc-now"><button class="pc-where" data-mpopen aria-label="${esc(where + "، " + sub)}. گزینه‌های پخش"><b class="num" aria-live="polite">${esc(line)}</b></button><div class="pc-who">${quick}</div></div>
+      <div class="pc-now"><button class="pc-where" data-mpopen aria-label="${esc(where + (sf ? "، " + sf : "") + "، " + sub)}. گزینه‌های پخش"><b class="num" aria-live="polite">${sf ? esc(where) + (c ? "، " : " ") + `<em class="pc-sf">${sf}</em>` + esc(line.slice(where.length)) : esc(line)}</b></button><div class="pc-who">${quick}</div></div>
       <button class="pc-btn" id="mp-next" aria-label="آیه بعد">${ICON_NEXT}</button>
       <button class="pc-btn pc-play" id="mp-play" aria-label="${mp.playing ? "مکث" : "پخش"}">${mp.playing ? SVG_PAUSE : SVG_PLAY}</button>
       <button class="pc-btn" id="mp-prev" aria-label="آیه قبل">${ICON_PREV}</button>
@@ -2646,6 +2657,7 @@ function mpBar() {
     </div>
     ${mp.open ? `<div class="pl-scrim" data-mpclose></div><div class="pl-set" role="dialog" aria-label="گزینه‌های پخش">
       <div class="pl-head"><b>گزینه‌های پخش</b><button class="icon-btn btn-ghost" data-mpclose aria-label="بستن">✕</button></div>
+      ${sf ? `<p class="pl-sf num">${c ? "در حال پخش" : "شروع از"}: ${S[base[0]].name} ${FA(base[1])}، <b>${sf}</b></p>` : ""}
       <div class="field"><span class="small">نوع پخش</span><div class="seg seg3">${MP_MODES.map(([v, l]) => `<button data-mpmode="${v}" aria-pressed="${mpMode() === v}">${l}</button>`).join("")}</div></div>
       <div class="field"><span class="small">پخش تا</span><div class="seg">${MP_ENDS.map(([v, l]) => `<button data-mpend="${v}" aria-pressed="${cfg.mpEnd === v}">${l}</button>`).join("")}</div></div>
       ${cfg.mpEnd === "to" ? `<div class="field"><label class="small" for="mp-to">تا آیه (سوره ${S[base[0]].name})</label><select id="mp-to">${range(base[1], S[base[0]].total).map(n => `<option value="${n}" ${(cfg.mpTo || base[1]) === n ? "selected" : ""}>${FA(n)}</option>`).join("")}</select></div>` : ""}
