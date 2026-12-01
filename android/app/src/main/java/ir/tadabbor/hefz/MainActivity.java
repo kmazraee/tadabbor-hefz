@@ -561,6 +561,71 @@ public class MainActivity extends Activity {
                 js("toast('ساخت فایل پشتیبان ممکن نشد')");
             }
         }
+
+        /** Copy text (a verse) to the clipboard. */
+        @JavascriptInterface
+        public void copyText(final String text) {
+            runOnUiThread(() -> {
+                android.content.ClipboardManager cm = (android.content.ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+                if (cm != null) cm.setPrimaryClip(android.content.ClipData.newPlainText("آیه", text));
+            });
+        }
+
+        /** Share a picture of a verse (PNG given as base64) through the share sheet. */
+        @JavascriptInterface
+        public void shareImage(String name, String base64, String text) {
+            try {
+                File f = shareFileOut(name);
+                try (FileOutputStream out = new FileOutputStream(f)) { out.write(android.util.Base64.decode(base64, android.util.Base64.DEFAULT)); }
+                sendFile(f, "image/png", text, "اشتراک تصویر آیه");
+            } catch (Exception e) {
+                js("toast('ساخت تصویر آیه ممکن نشد')");
+            }
+        }
+
+        /** Share the recitation of one verse: the copy on the phone when there is one, otherwise downloaded first. */
+        @JavascriptInterface
+        public void shareAudio(final String url, final String rel, final String name, final String text) {
+            new Thread(() -> {
+                try {
+                    File f = shareFileOut(name);
+                    File local = rel == null || rel.isEmpty() ? null : safe(rel);
+                    if (local != null && local.isFile() && local.length() > 0) {
+                        try (InputStream in = new java.io.FileInputStream(local); OutputStream o = new FileOutputStream(f)) {
+                            byte[] buf = new byte[16384]; int n;
+                            while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+                        }
+                    } else {
+                        js("toast('در حال دریافت صوت آیه…')");
+                        downloadRetry(url, f, null);
+                    }
+                    sendFile(f, "audio/mpeg", text, "اشتراک صوت آیه");
+                } catch (Exception e) {
+                    js("toast('دریافت صوت آیه ممکن نشد؛ اینترنت را بررسی کنید')");
+                }
+            }).start();
+        }
+    }
+
+    /** A file in the cache folder that the share sheet may read (old shared files are cleared first). */
+    private File shareFileOut(String name) {
+        File dir = new File(getCacheDir(), "share");
+        dir.mkdirs();
+        File[] old = dir.listFiles();
+        long now = System.currentTimeMillis();
+        if (old != null) for (File o : old) if (now - o.lastModified() > 3600_000L) o.delete();
+        return new File(dir, name.replaceAll("[^A-Za-z0-9._-]", "_"));
+    }
+
+    private void sendFile(File f, String mime, String text, String title) {
+        Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".files", f);
+        Intent send = new Intent(Intent.ACTION_SEND);
+        send.setType(mime);
+        send.putExtra(Intent.EXTRA_STREAM, uri);
+        if (text != null && !text.isEmpty()) send.putExtra(Intent.EXTRA_TEXT, text);
+        send.setClipData(android.content.ClipData.newRawUri("", uri));
+        send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        runOnUiThread(() -> startActivity(Intent.createChooser(send, title)));
     }
 
     /** A path inside app storage; refuses anything that would escape it. */
