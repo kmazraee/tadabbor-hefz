@@ -1854,6 +1854,86 @@ function playQueue(list) {
 }
 const stopAudio = () => { queue = []; if (typeof mp !== "undefined" && mp.playing) { mp.playing = false; setTimeout(mpRefresh, 0); } setPlaying(null); try { if (audio) audio.pause(); } catch (e) {} };
 
+// ---------- screen history: Back (phone button, browser Back, the → of a sheet) returns to the previous screen ----------
+// A screen is the page (tab) plus the sheet open over it. Opening another sheet or page keeps the current screen in NAV.hist;
+// going to a screen that is already in the history cuts the history back to it, so going round in circles never piles up.
+// Only at the first screen does Back leave (or, in the app, go to «امروز» first). On the web one extra browser-history
+// entry stands in for the whole in-app history, so the browser's Back button walks it too.
+const SES_L = "جلسه تدبر و حفظ", NAV_REPLACE = ["نتیجه آزمون", "نتیجه آزمون حفظ"];   // result screens replace the quiz they end
+const NAV = {hist: [], cur: null, popping: false, skipPop: 0, mpPop: false};
+const navNoDraw = f => !f || f === render || /^\(\)\s*=>\s*\{\s*\}$/.test(String(f));
+function navSnap(t) {
+  const c = NAV.cur, el = c && document.querySelector("#sheet .sheet");
+  let s = null;
+  if (c && !navNoDraw(c.draw)) {
+    const b = el && el.querySelector(".body");
+    s = {lbl: c.lbl, draw: c.draw, onClose: c.onClose, y: b ? b.scrollTop : 0,
+      vals: el ? [...el.querySelectorAll("input[id], textarea[id]")].filter(i => !/^(checkbox|radio|range|button|file)$/.test(i.type) && i.value).map(i => [i.id, i.value]) : []};
+  }
+  return {t, p: mushafPage, y: window.scrollY, s};
+}
+// Moving from the screen on tab `from` to the screen (t, sheet label lbl; no label = the page itself)
+function navGo(t, lbl, from) {
+  if (NAV.popping) return;
+  const h = NAV.hist, i = h.findIndex(e => e.t === t && (lbl ? e.s && e.s.lbl === lbl : !e.s));
+  if (i >= 0) { h.length = i; return navSync(); }
+  if (NAV_REPLACE.includes(lbl)) return navSync();
+  const e = navSnap(from), top = h[h.length - 1];
+  if (!(top && !top.s && !e.s && top.t === e.t)) h.push(e);
+  if (h.length > 50) h.shift();
+  navSync();
+}
+// The sheet on screen was opened from another sheet of the same page: its ✕ becomes a back arrow
+const navStacked = () => { const top = NAV.hist[NAV.hist.length - 1]; return !!(NAV.cur && top && top.s && top.t === tab); };
+function navBack() {
+  const e = NAV.hist.pop(); if (!e) return false;
+  const box = document.getElementById("sheet"), c = NAV.cur, moved = e.t !== tab;
+  NAV.popping = true;
+  try {
+    stopAudio(); openVid = null; closeWordbar();
+    box.innerHTML = ""; NAV.cur = null;
+    if (c && c.onClose) try { c.onClose(); } catch (x) {}     // the sheet's own clean-up; the history decides where to go
+    box.innerHTML = ""; NAV.cur = null;
+    tab = e.t; if (e.t === "mushaf" && e.p) mushafPage = e.p;
+    render();
+    if (moved || !e.s) window.scrollTo(0, e.y || 0);
+    if (e.s) {
+      e.s.draw();
+      const el = box.querySelector(".sheet");
+      if (el) {
+        e.s.vals.forEach(([id, v]) => { const f = el.querySelector("#" + CSS.escape(id)); if (f && !f.value) { f.value = v; f.dispatchEvent(new Event("input", {bubbles: true})); } });
+        const b = el.querySelector(".body"); if (b && e.s.y) { b.scrollTop = e.s.y; setTimeout(() => { const nb = document.querySelector("#sheet .sheet .body"); if (nb && !nb.scrollTop) nb.scrollTop = e.s.y; }, 60); }
+      }
+    }
+  } finally { NAV.popping = false; }
+  if (!(NAV.cur && NAV.cur.lbl === SES_L) && !NAV.hist.some(x => x.s && x.s.lbl === SES_L)) ses = null;
+  navSync();
+  return true;
+}
+// A sheet closed with its ✕ (or by the code) straight back to its page: drop the sheets of this page from the history
+function navClosed() {
+  NAV.cur = null;
+  const h = NAV.hist;
+  while (h.length && h[h.length - 1].s && h[h.length - 1].t === tab) h.pop();
+  const top = h[h.length - 1]; if (top && !top.s && top.t === tab) h.pop();
+  navSync();
+}
+// Web: keep one browser-history entry while there is somewhere to go back to inside the app
+function navSync() {
+  if (IS_APP) return;
+  try {
+    const hs = history.state || {}, want = NAV.hist.length > 0;
+    if (want && !hs.navG && !hs.mpSet) history.pushState({navG: 1}, "");
+    else if (!want && hs.navG) { NAV.skipPop++; history.back(); }
+  } catch (e) {}
+}
+addEventListener("popstate", () => {
+  if (NAV.skipPop) { NAV.skipPop--; return navSync(); }
+  if (NAV.mpPop) { NAV.mpPop = false; return; }
+  if (window.__back) window.__back();
+  navSync();
+});
+
 // ---------- refresh: re-run whatever is on screen (after a font arrives) ----------
 let lastDraw = () => render();
 // Background redraws (a page, font, translation or download arriving) must never move the screen:
@@ -1888,6 +1968,7 @@ const meNav = () => subnav([["me", "خلاصه"], ["progress", "پیشرفت"]],
 
 function render() {
   lastDraw = render;
+  if (render.tab && render.tab !== tab && !NAV.popping) { navGo(tab, null, render.tab); NAV.cur = null; }
   if (secPage[SEC[tab]]) secPage[SEC[tab]] = tab;
   document.querySelectorAll(".tabs button[data-tab]").forEach(b => SEC[b.dataset.tab] === SEC[tab] ? b.setAttribute("aria-current", "page") : b.removeAttribute("aria-current"));
   const v = document.getElementById("view"), html = ({home, map, review, mushaf, path, progress, me})[tab](), same = render.tab === tab, y = window.scrollY;
@@ -2374,6 +2455,7 @@ function openMuNav() {
 }
 // Everything that used to sit around the page: player, my verses, audio download, display options, search and settings
 function openMuTools() {
+  sheet.navDraw = openMuTools;
   const box = sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="ابزارهای مصحف">
     <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>ابزارهای مصحف</h2></header>
     <div class="body">
@@ -2588,9 +2670,9 @@ function mpSetOpen(v) {
   if (v) { const el = document.getElementById("player"); if (el) el.classList.add("pl-in"); }
   const f = document.querySelector(v ? "#player .pl-head [data-mpclose]" : "#mp-set"); if (f) f.focus();
   if (IS_APP) return;
-  try { if (v) history.pushState({mpSet: 1}, ""); else if (history.state && history.state.mpSet) history.back(); } catch (e) {}
+  try { if (v) history.pushState({mpSet: 1}, ""); else if (history.state && history.state.mpSet) { NAV.skipPop++; history.back(); } } catch (e) {}
 }
-addEventListener("popstate", () => { if (mp.open) { mp.open = false; mpRefresh(); } });
+addEventListener("popstate", () => { if (mp.open) { mp.open = false; mpRefresh(); NAV.mpPop = true; } });
 function mpRefresh() {
   mediaSync();
   const g = document.getElementById("mu-pl"); if (g) { g.outerHTML = muPlayBtns(); wireMuPlay(); }
@@ -2839,7 +2921,7 @@ const courseLinks = sn => {
 };
 const courseCard = sn => { const list = courseLinks(sn); return list.length ? `<div class="card course-reg"><h3>🎓 ثبت‌نام در دوره تدبر این سوره</h3><div class="books">${list.map(([id, t, k]) => `<a class="book" href="${TA}${id}/" target="_blank" rel="noopener"><span class="bk-ic" aria-hidden="true">🎓</span><span><b>${esc(t)}</b><br><span class="small muted">${k} · تدبرآموز، مؤسسه تدبر در کلام وحی</span></span><span class="small bk-buy">ثبت‌نام</span></a>`).join("")}</div><p class="small muted">ثبت‌نام و پرداخت در سایت تدبرآموز (tadabboramooz.com) انجام می‌شود.</p></div>` : ""; };
 function openBooks() {
-  lastDraw = () => {};
+  lastDraw = () => {}; sheet.navDraw = openBooks;
   const groups = [...new Set(BOOKS.map(b => b.k))];
   sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="کتاب‌های تدبر">
     <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>کتاب‌های تدبر</h2></header>
@@ -3144,18 +3226,31 @@ function sheet(html, onClose) {
   const box = document.getElementById("sheet"), cur = box.querySelector(".sheet");
   const lbl = (html.match(/aria-label="([^"]*)"/) || [])[1], same = !!(cur && lbl && cur.getAttribute("aria-label") === lbl);
   if (QUIET && same && sheet.last === html) { const d = document.createElement("div"); d.innerHTML = html; return d; }
+  // Screen history: a sheet with a new title is a new screen
+  let draw = sheet.navDraw || lastDraw; sheet.navDraw = null;
+  if (!(NAV.cur && NAV.cur.lbl === lbl)) {
+    if (NAV.cur && draw === NAV.cur.draw) draw = null;          // this sheet did not say how to draw itself again
+    navGo(tab, lbl, tab);
+  }
+  NAV.cur = {lbl, draw, onClose};
   const oldBody = same && cur.querySelector(".body"), y = oldBody ? oldBody.scrollTop : 0;
   const fid = same && document.activeElement && box.contains(document.activeElement) ? document.activeElement.id : "";
   box.innerHTML = html; sheet.last = html;
   // Slide in only when a sheet opens over the page; a redraw or a step inside an open sheet must not flash or jump
-  if (cur) { const ns = box.querySelector(".sheet"); if (ns) ns.classList.add("still"); }
+  if (cur || NAV.popping) { const ns = box.querySelector(".sheet"); if (ns) ns.classList.add("still"); }
   if (same) {
     const nb = box.querySelector(".body"); if (nb && y) nb.scrollTop = y;
     if (fid) { const f = box.querySelector("#" + CSS.escape(fid)); if (f) try { f.focus({preventScroll: true}); } catch (e) {} }
   }
   const c = box.querySelector("[data-close]");
-  if (c) c.addEventListener("click", () => { stopAudio(); openVid = null; box.innerHTML = ""; onClose ? onClose() : render(); });
+  if (c && navStacked() && c.textContent.trim() === "✕") { c.textContent = "→"; c.setAttribute("aria-label", "بازگشت"); }
+  if (c) c.addEventListener("click", () => { if (navStacked()) { navBack(); return; } stopAudio(); openVid = null; box.innerHTML = ""; onClose ? onClose() : render(); });
   return box;
+}
+// A sheet that empties and stays empty was closed (✕, a tab, or the code); one that is refilled at once was replaced
+{
+  const box = document.getElementById("sheet");
+  new MutationObserver(() => { if (!box.firstElementChild && NAV.cur && !NAV.popping) setTimeout(() => { if (!box.firstElementChild && NAV.cur && !NAV.popping) navClosed(); }, 0); }).observe(box, {childList: true});
 }
 
 // ---------- surah sheet ----------
@@ -3816,7 +3911,7 @@ function snippet(text, q, len = 150) {
   return (a ? "…" : "") + esc(t.slice(a, i)) + `<mark class="hl">${esc(t.slice(i, i + q.length))}</mark>` + esc(t.slice(i + q.length, b)) + (b < t.length ? "…" : "");
 }
 function openSearch() {
-  lastDraw = () => {};
+  lastDraw = () => {}; sheet.navDraw = openSearch;
   const box = sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="جستجو در قرآن">
     <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>جستجو</h2></header>
     <div class="body">
@@ -4764,7 +4859,7 @@ function featMatches(q) {
   return menuGroups().flatMap(g => g.items.filter(x => normFa(x.l + " " + (x.d || "") + " " + (x.kw || "")).includes(q)).map(x => Object.assign({}, x, {sec: g.t})));
 }
 function openFeatFind() {
-  lastDraw = () => {};
+  lastDraw = () => {}; sheet.navDraw = openFeatFind;
   const groups = menuGroups();
   const box = sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="همه امکانات">
     <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>همه امکانات</h2></header>
@@ -4820,6 +4915,7 @@ function menuClick(root, groups) {
   root.querySelectorAll("[data-mi]").forEach(el => el.addEventListener("click", () => { const [g, i] = el.dataset.mi.split(":").map(Number); groups[g].items[i].go(); }));
 }
 function openMenu() {
+  sheet.navDraw = openMenu;
   const groups = menuGroups();
   const box = sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="منو">
     <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>منو</h2></header>
@@ -5764,7 +5860,7 @@ function openSettingsKeep() { const b = document.querySelector(".sheet .body"); 
 
 // ---------- guide ----------
 function openGuide(section) {
-  lastDraw = () => {};
+  lastDraw = () => {}; sheet.navDraw = () => openGuide(section);
   const open = id => (section || "start") === id ? "open" : "";
   const box = sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="راهنما">
   <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>راهنمای حفظ تدبری</h2></header>
@@ -6008,15 +6104,17 @@ function showIntro(i = 0) {
   const sk = box.querySelector("#in-skip"); if (sk) sk.addEventListener("click", done);
 }
 
-// Android back button: close intro, word bar or an open sheet, else go to the dashboard
+// Back (Android button; browser Back on the web): close intro or word bar, then step back through the screen history;
+// with no history left, close the sheet / player settings, then go to «امروز»; only there does the app close
 window.__back = () => {
   const intro = document.getElementById("intro");
   if (intro.querySelector("[data-welcome], [data-gate]")) return true;     // the welcome form has to be filled in
   if (intro.innerHTML) { cfg.seenIntro = true; saveCfg(); intro.innerHTML = ""; return true; }
   if (document.getElementById("wordbar").innerHTML) { closeWordbar(); return true; }
   const box = document.getElementById("sheet");
-  if (box.innerHTML) { stopAudio(); openVid = null; box.innerHTML = ""; ses = null; render(); return true; }
+  if (box.innerHTML) { if (navBack()) return true; stopAudio(); openVid = null; box.innerHTML = ""; ses = null; render(); return true; }
   if (mp.open && document.getElementById("player")) { mp.open = false; mpRefresh(); return true; }  // close the player settings first
+  if (navBack()) return true;
   if (tab !== "home") { tab = tab === "progress" ? "me" : tab === "map" ? "mushaf" : "home"; render(); window.scrollTo(0, 0); return true; }
   return false;
 };
