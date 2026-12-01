@@ -1,0 +1,164 @@
+/* ===== iOS-style app look (html.ios) =====
+   Applies to the Android app, the installed web app and phone-width browser tabs; the wide website (html.site ≥900px) never gets html.ios.
+   Built on top of the tonal layer: mostly new colour tokens, plus grouped inset lists, frosted bars, large titles and spring motion.
+   The mushaf page itself (.reader, .mpage) and the reader's player keep their own look. */
+html.ios:not([data-theme="sepia"]){
+  --paper:#F2F3F1; --surface:#FFFFFF; --ink:#141A16; --muted:#6B736E; --line:rgba(60,67,62,.14);
+  --fill:rgba(118,128,120,.12); --fill2:rgba(118,128,120,.20);
+  --tonal:color-mix(in srgb,var(--lapis) 9%,var(--surface)); --tonal2:color-mix(in srgb,var(--lapis) 16%,var(--surface));
+  --bar-bg:rgba(249,250,248,.78); --sep:rgba(60,67,62,.16);
+  --sh1:0 1px 2px rgba(20,30,24,.04),0 4px 16px rgba(20,30,24,.05);
+  --sh2:0 2px 6px rgba(20,30,24,.06),0 12px 32px rgba(20,30,24,.08);
+  --spring:cubic-bezier(.32,.72,0,1);
+}
+@media (prefers-color-scheme: dark){html.ios:not([data-theme="light"]):not([data-theme="sepia"]){
+  --paper:#000000; --surface:#1C1C1E; --ink:#F2F2F4; --muted:#9A9AA2; --line:rgba(84,84,88,.48);
+  --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.34);
+  --tonal:color-mix(in srgb,var(--lapis) 14%,#1C1C1E); --tonal2:color-mix(in srgb,var(--lapis) 24%,#1C1C1E);
+  --bar-bg:rgba(22,22,24,.74); --sep:rgba(84,84,88,.55); --sh1:none; --sh2:0 12px 36px rgba(0,0,0,.5)}}
+html.ios[data-theme="dark"]{
+  --paper:#000000; --surface:#1C1C1E; --ink:#F2F2F4; --muted:#9A9AA2; --line:rgba(84,84,88,.48);
+  --fill:rgba(118,118,128,.24); --fill2:rgba(118,118,128,.34);
+  --tonal:color-mix(in srgb,var(--lapis) 14%,#1C1C1E); --tonal2:color-mix(in srgb,var(--lapis) 24%,#1C1C1E);
+  --bar-bg:rgba(22,22,24,.74); --sep:rgba(84,84,88,.55); --sh1:none; --sh2:0 12px 36px rgba(0,0,0,.5)}
+html.ios[data-theme="sepia"]{--fill:rgba(120,100,70,.12);--fill2:rgba(120,100,70,.2);--bar-bg:rgba(251,245,231,.8);--sep:var(--line);--sh1:0 1px 2px rgba(60,40,10,.05),0 4px 16px rgba(60,40,10,.05);--sh2:0 12px 32px rgba(60,40,10,.1);--spring:cubic-bezier(.32,.72,0,1)}
+
+html.ios body{-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;letter-spacing:0}
+html.ios main{gap:14px;padding-top:calc(10px + env(safe-area-inset-top,0px))}
+
+/* ---- large title header ---- */
+html.ios .topbar{gap:10px;padding-top:4px}
+html.ios .topbar>.row:first-child{flex-direction:column-reverse;align-items:stretch!important;gap:6px}
+html.ios .tb-acts{align-self:flex-end;gap:2px!important}
+html.ios .topbar h1{font-size:31px;font-weight:800;line-height:1.3;letter-spacing:-.2px}
+html.ios .hello{gap:12px}
+html.ios .hello .small{font-size:13.5px}
+html.ios .hello .av{width:52px;height:52px;font-size:21px;background:linear-gradient(145deg,color-mix(in srgb,var(--lapis) 22%,var(--surface)),color-mix(in srgb,var(--lapis) 8%,var(--surface)));box-shadow:var(--sh1)}
+html.ios .icon-btn,html.ios .icon-btn.btn-ghost{width:38px;height:38px;border-radius:50%;background:var(--fill);color:var(--lapis)}
+html.ios .icon-btn svg{width:19px;height:19px}
+html.ios .counters{gap:6px}
+html.ios .chip{background:var(--surface);box-shadow:var(--sh1);padding:3px 11px 3px 9px;font-size:12.5px}
+html.ios .subnav:not(div){background:var(--fill);padding:3px;border-radius:12px;gap:2px}
+html.ios .subnav button{background:none;border-radius:9px;min-height:36px;font-size:14px;transition:background .25s var(--spring),box-shadow .25s}
+html.ios .subnav button[aria-current="page"]{background:var(--surface);box-shadow:0 1px 1px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12)}
+html.ios[data-theme="dark"] .subnav button[aria-current="page"]{background:#636366;color:#fff}
+@media (prefers-color-scheme: dark){html.ios:not([data-theme="light"]):not([data-theme="sepia"]) .subnav button[aria-current="page"]{background:#636366;color:#fff}}
+
+/* ---- compact title bar that fades in once the large title scrolls away (ios_ui.js) ---- */
+.ios-nav{display:none}
+html.ios .ios-nav{display:flex;position:fixed;top:0;inset-inline:0;max-width:480px;margin-inline:auto;z-index:6;height:calc(44px + env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px);align-items:center;justify-content:center;
+  background:var(--bar-bg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--sep);
+  font-weight:700;font-size:16px;color:var(--ink);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .22s ease,transform .3s var(--spring)}
+html.ios .ios-nav.on{opacity:1;transform:none}
+html.ios body.reading .ios-nav,html.ios body.ios-sheet .ios-nav{opacity:0}
+
+/* ---- cards ---- */
+html.ios .card{background:var(--surface);border-radius:20px;padding:18px;box-shadow:var(--sh1)}
+html.ios .card h2{font-size:17px;font-weight:800}
+html.ios .hero{position:relative;overflow:hidden;border-radius:26px;padding:22px;
+  background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,#fff 14%,var(--lapis)) 0%,var(--lapis) 46%,color-mix(in srgb,#000 22%,var(--lapis)) 100%);
+  box-shadow:0 10px 30px color-mix(in srgb,var(--lapis) 32%,transparent),inset 0 1px 0 rgba(255,255,255,.14)}
+html.ios .hero::after{content:"";position:absolute;inset-inline-start:-40px;bottom:-60px;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.12),transparent 70%);pointer-events:none}
+html.ios .hero h2{font-size:25px}
+html.ios[data-theme="dark"] .hero{--on-lapis:#fff;color:#fff;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,#fff 10%,var(--acc-l)) 0%,var(--acc-l) 50%,color-mix(in srgb,#000 40%,var(--acc-l)) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}
+@media (prefers-color-scheme: dark){html.ios:not([data-theme="light"]):not([data-theme="sepia"]) .hero{--on-lapis:#fff;color:#fff;background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,#fff 10%,var(--acc-l)) 0%,var(--acc-l) 50%,color-mix(in srgb,#000 40%,var(--acc-l)) 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.1)}}
+html.ios .hero .btn-main{box-shadow:0 6px 18px rgba(0,0,0,.18)}
+html.ios .tip{background:var(--surface);border:none;box-shadow:var(--sh1);position:relative;padding-inline-start:22px}
+html.ios .tip::before{content:"";position:absolute;inset-block:16px;inset-inline-start:10px;width:4px;border-radius:2px;background:var(--gold)}
+html.ios .ai-card{background:linear-gradient(150deg,color-mix(in srgb,var(--lapis) 10%,var(--surface)),color-mix(in srgb,var(--gold) 12%,var(--surface)));box-shadow:var(--sh1)}
+html.ios .weekcard,html.ios .stat,html.ios .qtool,html.ios .slist,html.ios .siyaq-item,html.ios details{background:var(--surface);box-shadow:var(--sh1)}
+html.ios .weekcard{border-radius:20px}
+html.ios .wbars i{border-radius:6px;background:var(--fill2)}
+html.ios .wbars .now i{background:linear-gradient(180deg,color-mix(in srgb,#fff 18%,var(--lapis)),var(--lapis))}
+html.ios .slist{border-radius:20px}
+html.ios .bar{background:var(--fill);height:8px}
+html.ios .bar i{border-radius:inherit}
+
+/* ---- buttons ---- */
+html.ios .btn-main{background:var(--lapis);color:var(--on-lapis);border-radius:999px;font-weight:800;box-shadow:0 4px 14px color-mix(in srgb,var(--lapis) 28%,transparent)}
+html.ios .btn-ghost{background:transparent;color:var(--lapis);font-weight:700}
+html.ios .hero .btn-main{background:#F3D27A;color:#3A2D00}
+html.ios button.small:not(.btn-main):not(.btn-ghost){background:var(--tonal);color:var(--lapis);font-weight:700}
+html.ios .card button.small.btn-ghost{background:var(--fill)}
+html.ios .tip button.small.btn-ghost{background:none}
+/* press: a quick spring scale, like a native control */
+html.ios :is(.btn-main,.icon-btn,.mitem,.siyaq-item,.sitem,.qtool,.weekcard,.searchbar,.card>button,.seg button,.rate button,.chips button,.prelist button){transition:transform .35s var(--spring),background-color .2s,opacity .2s}
+html.ios :is(.btn-main,.icon-btn,.siyaq-item,.qtool,.weekcard,.searchbar,.seg button,.rate button,.chips button,.prelist button):active{transform:scale(.96)}
+html.ios :is(.mitem,.sitem):active{background:var(--fill)}
+
+/* ---- search fields and inputs ---- */
+html.ios .searchbar{background:var(--fill);border-radius:12px;min-height:42px;padding:8px 12px;font-size:15px;color:var(--muted);box-shadow:none}
+html.ios .searchbar svg{width:18px;height:18px}
+html.ios :is(select,input[type=text],input[type=search],input[type=tel],input[type=email],input[type=password],input[type=number],textarea){background:var(--fill);border-radius:12px;min-height:44px;padding:10px 14px}
+html.ios .sq{background:var(--fill);border-radius:12px}
+
+/* ---- segmented controls (iOS style: one track, a raised white thumb) ---- */
+html.ios :is(.seg,.pseg):not(.pl-set .seg){background:var(--fill);padding:3px;border-radius:12px;gap:2px;flex-wrap:nowrap}
+html.ios :is(.seg,.pseg):not(.pl-set .seg) button{background:none;border-radius:9px;min-height:34px;min-width:0;font-size:13.5px;color:var(--ink);padding:6px 4px}
+html.ios :is(.seg,.pseg):not(.pl-set .seg) button[aria-pressed="true"]{background:var(--surface);color:var(--ink);font-weight:700;box-shadow:0 1px 1px rgba(0,0,0,.04),0 3px 8px rgba(0,0,0,.12)}
+html.ios[data-theme="dark"] :is(.seg,.pseg):not(.pl-set .seg) button[aria-pressed="true"]{background:#636366;color:#fff}
+@media (prefers-color-scheme: dark){html.ios:not([data-theme="light"]):not([data-theme="sepia"]) :is(.seg,.pseg):not(.pl-set .seg) button[aria-pressed="true"]{background:#636366;color:#fff}}
+html.ios .chips button{border-radius:999px;background:var(--surface);box-shadow:var(--sh1)}
+html.ios .chips button[aria-pressed="true"]{background:var(--lapis);color:var(--on-lapis);box-shadow:0 3px 10px color-mix(in srgb,var(--lapis) 30%,transparent)}
+
+/* ---- iOS switch for the settings checkboxes ---- */
+html.ios .switch input[type=checkbox]{-webkit-appearance:none;appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill2);position:relative;flex:none;cursor:pointer;transition:background .25s ease;margin:0}
+html.ios .switch input[type=checkbox]::after{content:"";position:absolute;top:2px;inset-inline-end:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .35s var(--spring)}
+html.ios .switch input[type=checkbox]:checked{background:#34C759}
+html.ios .switch input[type=checkbox]:checked::after{transform:translateX(-20px)}
+html.ios[dir=ltr] .switch input[type=checkbox]:checked::after{transform:translateX(20px)}
+
+/* ---- inset grouped lists: menus and feature lists, with coloured icon tiles and chevrons ---- */
+html.ios .card:has(>.mitem),html.ios .mgroup{padding:4px 0;gap:0!important;border-radius:20px;background:var(--surface);box-shadow:var(--sh1);overflow:hidden}
+html.ios .mgroup h3{background:var(--paper);margin:-4px 0 0;padding:16px 18px 6px;font-size:13px;font-weight:600;text-transform:none}
+html.ios .mitem{border-radius:0;min-height:56px;padding:8px 16px;gap:14px;position:relative;background:none}
+html.ios .mitem::after{content:"";width:8px;height:8px;border-left:2px solid var(--fill2);border-bottom:2px solid var(--fill2);transform:rotate(45deg);flex:none;margin-inline-start:4px;opacity:.9}
+html.ios .mitem+.mitem::before{content:"";position:absolute;top:0;inset-inline-start:66px;inset-inline-end:0;height:.5px;background:var(--sep)}
+html.ios .mitem .mi{width:34px;height:34px;border-radius:9px;color:#fff;background:var(--ic,var(--lapis));box-shadow:inset 0 -1px 0 rgba(0,0,0,.08)}
+html.ios .mitem .mi svg{width:20px;height:20px}
+html.ios .mitem .ml{font-size:15.5px}
+html.ios .mitem .ml small{font-size:12.5px;margin-top:1px}
+html.ios .mitem .mb{background:#FF3B30;color:#fff;font-weight:700}
+html.ios .mitem:nth-child(8n+1){--ic:#34A06A}html.ios .mitem:nth-child(8n+2){--ic:#0A84FF}html.ios .mitem:nth-child(8n+3){--ic:#FF9F0A}html.ios .mitem:nth-child(8n+4){--ic:#AF52DE}
+html.ios .mitem:nth-child(8n+5){--ic:#FF375F}html.ios .mitem:nth-child(8n+6){--ic:#30B0C7}html.ios .mitem:nth-child(8n+7){--ic:#5E5CE6}html.ios .mitem:nth-child(8n+8){--ic:#A2845E}
+html.ios .mgroup:has(>h3)>.mitem:nth-child(8n+2){--ic:#34A06A}html.ios .mgroup:has(>h3)>.mitem:nth-child(8n+3){--ic:#0A84FF}html.ios .mgroup:has(>h3)>.mitem:nth-child(8n+4){--ic:#FF9F0A}html.ios .mgroup:has(>h3)>.mitem:nth-child(8n+5){--ic:#AF52DE}
+html.ios .mgroup:has(>h3)>.mitem:nth-child(8n+6){--ic:#FF375F}html.ios .mgroup:has(>h3)>.mitem:nth-child(8n+7){--ic:#30B0C7}html.ios .mgroup:has(>h3)>.mitem:nth-child(8n+8){--ic:#5E5CE6}html.ios .mgroup:has(>h3)>.mitem:nth-child(8n+1){--ic:#A2845E}
+html.ios .mgroup:has(>h3)>h3+.mitem::before{display:none}
+html.ios .qtool .mi{background:var(--tonal);color:var(--lapis)}
+
+/* ---- tab bar: frosted glass, plain glyphs, tinted active item ---- */
+html.ios .tabs{background:var(--bar-bg);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);box-shadow:0 -.5px 0 var(--sep);min-height:0;padding:6px 4px calc(4px + env(safe-area-inset-bottom,0px));align-items:start}
+html.ios .tabs>button{min-height:50px;padding:2px 0 4px;gap:2px;font-size:10.5px;font-weight:600;color:var(--muted);background:none;transition:color .2s}
+html.ios .tabs>button svg{width:28px;height:28px;padding:2px;background:none!important;border-radius:0;transition:transform .4s var(--spring)}
+html.ios .tabs>button[aria-current="page"]{color:var(--lapis);font-weight:700}
+html.ios .tabs>button[aria-current="page"] svg{color:var(--lapis);stroke-width:2.1}
+html.ios .tabs>button[aria-current="page"] svg :is(path,circle){fill:color-mix(in srgb,currentColor 18%,transparent)}
+html.ios .tabs>button:active svg{transform:scale(.86)}
+
+/* ---- sheets: frosted header and footer, centred title, spring entrance ---- */
+html.ios .sheet{background:var(--paper)}
+html.ios .sheet header{position:relative;z-index:2;background:var(--bar-bg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 .5px 0 var(--sep);padding:6px 10px;min-height:52px}
+html.ios .sheet header h2{font-size:16.5px;font-weight:700;text-align:center}
+html.ios .sheet header .icon-btn{width:36px;height:36px}
+html.ios .sheet footer{background:var(--bar-bg);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);box-shadow:0 -.5px 0 var(--sep)}
+html.ios .sheet .body{gap:14px}
+@media (prefers-reduced-motion:no-preference){html.ios .sheet:not(.still){animation:iosUp .48s var(--spring)}}
+@keyframes iosUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+html.ios details{border-radius:18px}
+html.ios details summary::after{content:"";float:left;width:8px;height:8px;margin-top:9px;border-left:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .3s var(--spring)}
+html.ios details[open] summary::after{content:"";transform:rotate(-45deg)}
+
+/* ---- section change: content settles in softly ---- */
+@media (prefers-reduced-motion:no-preference){html.ios main.ios-in>*{animation:iosIn .42s var(--spring) both}html.ios main.ios-in>*:nth-child(2){animation-delay:.02s}html.ios main.ios-in>*:nth-child(3){animation-delay:.04s}html.ios main.ios-in>*:nth-child(n+4){animation-delay:.06s}}
+@keyframes iosIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---- toast: a dark frosted capsule ---- */
+html.ios .toast{border-radius:16px;background:rgba(28,28,30,.86);color:#fff;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:var(--sh2);padding:10px 16px;bottom:calc(86px + env(safe-area-inset-bottom,0px))}
+
+/* ---- path: stepper and level cards ---- */
+html.ios .stepper{padding-block:4px}
+html.ios .step.cur i{box-shadow:0 4px 12px color-mix(in srgb,var(--gold) 40%,transparent)}
+
+/* ---- the mushaf reader keeps its own look ---- */
+html.ios body.reading main{padding-top:0}
+html.ios .reader button{transform:none}

@@ -924,6 +924,7 @@ html.site .gate .sf-bottom a{color:inherit}
 @keyframes spIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @keyframes spOrn{from{opacity:0;transform:scale(.88) rotate(-6deg)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.splash,.splash>*,.splash .sp-orn{animation:none;transition:none}}
+/*IOSCSS*/
 </style>
 
 <div class="splash" id="splash" role="img" aria-label="حفظ تدبری؛ إِنَّ هَٰذَا الْقُرْآنَ يَهْدِي لِلَّتِي هِيَ أَقْوَمُ">
@@ -986,6 +987,9 @@ const IS_PWA = (() => { try { return ["standalone", "fullscreen", "minimal-ui"].
 const IS_SITE = !IS_APP && !IS_PWA;
 document.documentElement.classList.add(IS_SITE ? "site" : "appui");
 const WIDE_Q = matchMedia("(min-width:900px)");
+// iOS-style look for the app and phone-width tabs; the wide website keeps its own (scripts/ios_theme.css)
+const iosLook = () => document.documentElement.classList.toggle("ios", !(IS_SITE && WIDE_Q.matches));
+iosLook(); try { WIDE_Q.addEventListener("change", iosLook); } catch (e) {}
 const wideSite = () => IS_SITE && WIDE_Q.matches;
 // The app downloads content from the configured site; a web copy reads it from the server it is served from
 const SITE_BASE = !IS_APP && /^https?:/.test(location.protocol) ? new URL(DATA_BASE + "../", location.href).href : "/*SITEBASE*/";
@@ -5900,6 +5904,7 @@ window.__back = () => {
 
 /*HEFZQUIZ*/
 /*PICKER*/
+/*IOSUI*/
 
 mushafPage = 1;
 if (window.__oldWebView) throw new Error("old webview");
