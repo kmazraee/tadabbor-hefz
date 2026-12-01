@@ -453,6 +453,10 @@ body.reading .mpage.nomarks .mmark{display:none}
 .sban::before,.sban::after{content:"";position:absolute;top:50%;width:1.25em;height:1.25em;transform:translateY(-50%);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cg fill='%23C9A24A'%3E%3Cpath d='M20 1l4.2 8.8 9.2-3.2-3.2 9.2L39 20l-8.8 4.2 3.2 9.2-9.2-3.2L20 39l-4.2-8.8-9.2 3.2 3.2-9.2L1 20l8.8-4.2-3.2-9.2 9.2 3.2z'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='9' fill='%23FFFBF1'/%3E%3Ccircle cx='20' cy='20' r='5.5' fill='none' stroke='%23C9A24A' stroke-width='2'/%3E%3Ccircle cx='20' cy='20' r='2' fill='%23C9A24A'/%3E%3C/svg%3E") center/contain no-repeat}
 .sban::before{inset-inline-start:.3em}.sban::after{inset-inline-end:.3em}
 .sb-cart{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;height:1.2em;min-width:56%;font-size:1.08em;padding:0 1em;background:var(--sb-cart);color:var(--sb-ink);border:.05em solid var(--sb-gold);border-radius:999px;box-shadow:0 0 0 .07em var(--sb-bg),0 0 0 .11em var(--sb-gold);line-height:1}
+/* siyaq / fasl count on the two ends of the banner, in place of the ornament (right: siyaq, left: fasl) */
+.sban.cq::before,.sban.cf::after{display:none}
+.sb-n{position:absolute;z-index:2;top:50%;transform:translateY(-50%);font-family:var(--f-ui);font-weight:700;font-size:max(.36em,10px);line-height:1.6;white-space:nowrap;padding:0 .6em;border-radius:999px;background:var(--sb-cart);color:var(--sb-ink);border:1px solid var(--sb-gold);pointer-events:none}
+.sb-n.q{inset-inline-start:.22em}.sb-n.f{inset-inline-end:.22em}
 .sb-cart.txt{font-family:var(--f-ui);font-weight:700;font-size:.62em;height:1.9em}
 /* reader: play from the top bar, and the player card */
 .player[hidden]{display:none!important}
@@ -1298,7 +1302,8 @@ function renderPages(pnums, opt = {}) {
       let pos = {};
       const words = ln.map(w => {
         const [t, ch, font, ref, text] = w;
-        if (t === "h") return `<span class="sban" role="heading" aria-level="2" aria-label="سوره ${esc(S[+ref] ? S[+ref].name : "")}">${qcf ? `<span class="sb-cart" style="font-family:'${font}'" aria-hidden="true">${ch}</span>` : `<span class="sb-cart txt" aria-hidden="true">سوره ${esc(S[+ref] ? S[+ref].name : text)}</span>`}</span>`;
+        if (t === "h") { const cnt = opt.paren ? surahCount(+ref) : null;
+          return `<span class="sban${cnt ? cnt.cls : ""}" role="heading" aria-level="2" aria-label="سوره ${esc(S[+ref] ? S[+ref].name : "")}${cnt ? "؛ " + cnt.say : ""}">${qcf ? `<span class="sb-cart" style="font-family:'${font}'" aria-hidden="true">${ch}</span>` : `<span class="sb-cart txt" aria-hidden="true">سوره ${esc(S[+ref] ? S[+ref].name : text)}</span>`}${cnt ? cnt.html : ""}</span>`; }
         if (t === "b") return qcf ? `<span style="font-family:'${font}'">${ch}</span>` : `<span style="font-family:var(--f-q)">${esc(text || "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")}</span>`;
         const vk = ref, s8 = st8(vk);
         pos[vk] = (pos[vk] || 0) + (t === "w" ? 1 : 0);
@@ -1335,6 +1340,14 @@ function renderPages(pnums, opt = {}) {
     const foot = inf ? `<div class="mfoot2 num"><span>جزء ${FA(inf.juz)}</span><button class="pgpill num" data-mupg aria-label="صفحه ${FA(pn)}؛ برای رفتن به صفحه یا سوره دیگر بزنید">${FA(pn)}</button><span>${inf.hizbName}</span></div>` : `<div class="mfoot num">${FA(pg.p)}</div>`;
     return `<div class="mpage${opt.marks || !opt.foot ? "" : " nomarks"}" data-p="${pn}">${out.join("")}${foot}</div>`;
   }).join("");
+}
+// On the surah banner, like the verse count in a printed mushaf: the number of siyaqs on the right and of fasls on the left
+// (fasl data exists only for some surahs, Baqarah for now; without it the left ornament stays, rather than a wrong "0 fasl")
+function surahCount(sn) {
+  const s = S[sn], q = s ? (s.siyaqs || []).length : 0, f = s ? (s.fasls || []).length : 0;
+  if (!q) return null;
+  return {cls: " cq" + (f ? " cf" : ""), say: `این سوره ${FA(q)} سیاق${f ? ` و ${FA(f)} فصل` : ""} دارد`,
+    html: `<span class="sb-n q num" aria-hidden="true">${FA(q)} سیاق</span>${f ? `<span class="sb-n f num" aria-hidden="true">${FA(f)} فصل</span>` : ""}`};
 }
 function firstWordLine(pg, vk) { return pg.lines.findIndex(l => l.some(w => w[3] === vk && w[0] === "w")); }
 
