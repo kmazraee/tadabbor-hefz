@@ -431,8 +431,9 @@ footer.note{font-size:12px;color:var(--muted);text-align:center}
 .me.sqe::after{content:attr(data-post);margin-inline-start:.12em}
 /* siyaq / fasl number written small above the opening mark; absolutely placed so the line layout does not move */
 .mw.sql{position:relative}
-.mw.sql::after{content:attr(data-lbl);position:absolute;right:-.1em;bottom:96%;font-family:var(--f-ui);font-size:clamp(9px,.3em,12px);font-weight:700;line-height:1;white-space:nowrap;direction:rtl;color:var(--sq-par);opacity:.8;pointer-events:none}
+.mw.sql::after{content:attr(data-lbl);position:absolute;right:-.1em;bottom:80%;font-family:var(--f-ui);font-size:clamp(9px,.3em,12px);font-weight:700;line-height:1;white-space:nowrap;direction:rtl;color:var(--sq-par);opacity:.8;pointer-events:none}
 .mw.sql.mask::after{color:var(--sq-par)}
+@media (min-width:700px){.mw.sql::after{bottom:88%}} /* tall letters (alif, madda) reach higher at large mushaf sizes */
 .mfoot{text-align:center;font-size:12px;color:var(--muted);font-family:var(--f-ui);margin-top:4px}
 .mlabel{font-family:var(--f-ui);font-size:12px;font-weight:700;color:var(--lapis);display:flex;align-items:center;gap:6px;margin:4px 0 0}
 .mlabel::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lapis)}
