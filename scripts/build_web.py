@@ -94,6 +94,15 @@ tpl = tpl.replace("/*ACCTALT*/", (ROOT / "scripts/acct_alt.js").read_text(encodi
 tpl = tpl.replace("/*USAGE*/", (ROOT / "scripts/usage_ping.js").read_text(encoding="utf-8"))
 tpl = tpl.replace("/*PICKER*/", (ROOT / "scripts/picker.js").read_text(encoding="utf-8"))
 tpl = tpl.replace("/*UPDBANNER*/", (ROOT / "scripts/upd_banner.js").read_text(encoding="utf-8"))
+# Persian change notes per version (CHANGELOG.md), shown in Settings › Update: [["0.18.6", ["…", …]], …]; "next" = not yet released
+_changes, _cur = [], None
+for _ln in re.sub(r"<!--.*?-->", "", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), flags=re.S).splitlines():
+    if _ln.startswith("## "):
+        _v = _ln[3:].strip()
+        _cur = [_v if re.match(r"^\d+\.\d+\.\d+$", _v) else "next", []]; _changes.append(_cur)
+    elif _cur and _ln.startswith("- "):
+        _cur[1].append(_ln[2:].strip())
+tpl = tpl.replace("/*CHANGES*/[]", json.dumps(_changes, ensure_ascii=False, separators=(",", ":")))
 for ph in ("/*DATA*/", "/*DATABASE*/", "/*SITEBASE*/", "/*ACCOUNTURL*/"):
     assert ph in tpl, ph
 
