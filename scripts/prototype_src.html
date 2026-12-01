@@ -5003,22 +5003,17 @@ function aiContext() {
 // Offline daily message: used when there is no server/sign-in, while the model answers, or if it fails
 function aiLocalBrief(part = dayPart()) {
   const x = aiContext(), n = x.name ? " " + x.name : "";
-  const hi = {midnight: `نیمه‌شب بخیر${n}! چراغ شما هنوز روشن است؛ اگر بیدارید، چند آیه مرور از هر سریالی می‌ارزد.`,
-    morning: `صبح بخیر${n}! روز تازه، فرصت تازه.`, noon: `ظهر بخیر${n}! قبل از اینکه ناهار خواب‌آلودتان کند، یک نگاه به کارهای امروز بیندازیم.`,
-    afternoon: `عصر بخیر${n}! چای عصرانه با یک سیاق تدبر بیشتر می‌چسبد.`, night: `شب بخیر${n}! پیش از خواب، بهترین وقت برای مرور است.`}[part];
+  const hi = {midnight: `نیمه‌شب بخیر${n}!`, morning: `صبح بخیر${n}!`, noon: `ظهر بخیر${n}!`, afternoon: `عصر بخیر${n}!`, night: `شب بخیر${n}!`}[part];
   const o = x.overdue, behind = [];
   if (o.memReviews) behind.push(`${FA(o.memReviews)} مرور حفظ`);
   if (o.tadReviews) behind.push(`${FA(o.tadReviews)} مرور تدبر`);
-  if (o.openMistakes) behind.push(`${FA(o.openMistakes)} آیه در دفتر اشتباهات`);
-  const lines = [hi];
-  if (x.daysSinceLastActivity > 1) lines.push(`${FA(x.daysSinceLastActivity)} روز است سری نزده‌اید؛ قرآن منتظر است، ما هم!`);
-  else if (x.streakDays > 1) lines.push(`${FA(x.streakDays)} روز پیوسته آمده‌اید؛ ماشاءالله، این زنجیر را پاره نکنید.`);
-  if (x.surahsOf114.memorized || x.surahsOf114.tadabbur) lines.push(`تا امروز ${FA(x.surahsOf114.memorized)} سوره حفظ و ${FA(x.surahsOf114.tadabbur)} سوره تدبر کرده‌اید.`);
-  if (behind.length) lines.push(`عقب‌مانده‌ها: ${behind.join("، ")}.`);
-  if (x.goal && x.goal.behindSchedule) lines.push(`برای هدف «${x.goal.name}» کمی عقبید؛ روزی ${FA(x.goal.ayatPerDayNeeded)} آیه کار را درست می‌کند.`);
-  if (!behind.length && !(x.goal && x.goal.behindSchedule)) lines.push("چیزی عقب نمانده؛ آفرین!");
-  if (x.next) lines.push(`قدم بعد: ${x.next.siyaq}.`);
-  return lines.join(" ");
+  if (o.openMistakes) behind.push(`${FA(o.openMistakes)} اشتباه باز`);
+  // Only the most important point, so the box stays short
+  const key = x.daysSinceLastActivity > 1 ? `${FA(x.daysSinceLastActivity)} روز است سری نزده‌اید.`
+    : behind.length ? `عقب‌مانده: ${behind.join("، ")}.`
+    : x.goal && x.goal.behindSchedule ? `برای هدفتان روزی ${FA(x.goal.ayatPerDayNeeded)} آیه لازم است.`
+    : x.streakDays > 1 ? `${FA(x.streakDays)} روز پیوسته؛ آفرین!` : "چیزی عقب نمانده؛ آفرین!";
+  return [hi, key, x.next ? `قدم بعد: ${x.next.siyaq}.` : ""].filter(Boolean).join(" ");
 }
 const aiBriefKey = () => today() + ":" + dayPart();
 function aiCard() {
