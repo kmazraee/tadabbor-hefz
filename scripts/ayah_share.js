@@ -182,7 +182,7 @@ function openAyShare(sn, ay) {
       <div class="ays-row"><span class="small muted">قالب</span><div class="ays-chips">${chips(AYS_TPL, c.tpl, "ayst")}</div></div>
       <div class="ays-row"><span class="small muted">رنگ</span><div class="ays-chips">${AYS_PAL.map(([id, l, bg, ink, orn]) => `<button class="ays-dot" data-aysc="${id}" aria-pressed="${c.col === id}" aria-label="${l}" title="${l}" style="--bg:${bg};--orn:${orn}"></button>`).join("")}</div></div>
       <div class="ays-row"><span class="small muted">اندازه</span><div class="ays-chips">${chips(AYS_SIZE, c.size, "aysz")}</div></div>
-      <label class="ays-check small"><input type="checkbox" id="ays-brand"${c.brand ? " checked" : ""}> نام برنامه پایین تصویر</label>
+      <label class="ays-check small"><input type="checkbox" id="ays-brand"${c.brand ? " checked" : ""}> لوگو و نام برنامه پایین تصویر</label>
       <div class="ays-acts"><button class="btn-main" id="ays-go">${AYS_SVG.share}<span>اشتراک‌گذاری</span></button>${IS_APP ? "" : `<button id="ays-dl">ذخیره تصویر</button>`}</div>
     </div></div>`);
   const on = (sel, f) => box.querySelectorAll(sel).forEach(b => b.addEventListener("click", () => f(b)));
@@ -283,6 +283,26 @@ function aysFrame(ctx, W, H, tpl, pal) {
   }
   return {ink, orn};
 }
+// the app's logo as an image for the canvas, made once from LOGO_SVG (inline, so it works offline and never taints the canvas)
+let AYS_LOGO = null;
+function aysLogo() {
+  if (!AYS_LOGO) AYS_LOGO = new Promise(res => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(LOGO_SVG); });
+  return AYS_LOGO;
+}
+// logo, and «حفظ تدبری» under it, centred; by is the bottom of the block
+const AYS_BRAND_H = 118;
+function aysBrand(ctx, W, by, logo, ink, orn, FU) {
+  const ls = 64, ly = by - AYS_BRAND_H + 4;
+  if (logo) {
+    ctx.save(); ctx.shadowColor = "rgba(0,0,0,.22)"; ctx.shadowBlur = 10; ctx.shadowOffsetY = 2;
+    ctx.drawImage(logo, W / 2 - ls / 2, ly, ls, ls); ctx.restore();
+    // a thin ring in the card's ornament colour keeps the tile apart from a dark card
+    ctx.save(); ctx.strokeStyle = orn; ctx.globalAlpha = 0.55; ctx.lineWidth = 2; ctx.beginPath();
+    ctx.roundRect ? ctx.roundRect(W / 2 - ls / 2 - 1, ly - 1, ls + 2, ls + 2, ls * 0.22 + 1) : ctx.rect(W / 2 - ls / 2 - 1, ly - 1, ls + 2, ls + 2); ctx.stroke(); ctx.restore();
+  }
+  ctx.save(); ctx.textAlign = "center"; ctx.fillStyle = ink; ctx.globalAlpha = 0.9; ctx.font = `700 30px ${FU}`;
+  ctx.fillText("حفظ تدبری", W / 2, by - 20); ctx.restore();
+}
 function aysDivider(ctx, cx, y, orn) {
   ctx.save(); ctx.strokeStyle = orn; ctx.fillStyle = orn; ctx.lineWidth = 2; ctx.globalAlpha = 0.85;
   ctx.beginPath(); ctx.moveTo(cx - 150, y); ctx.lineTo(cx - 26, y); ctx.moveTo(cx + 26, y); ctx.lineTo(cx + 150, y); ctx.stroke();
@@ -297,12 +317,13 @@ async function aysDraw(cv, sn, ay) {
   const tr = (mode === "trans" || ((mode === "tad" || mode === "note") && c.tr2)) ? (trans(sn, ay) || "") : "";
   const ex = mode === "tad" || mode === "note" ? aysExtra(sn, ay, mode).trim() : "";
   const FU = "Vazirmatn, Tahoma, sans-serif";
-  try { await Promise.all(["400", "700"].map(w => document.fonts.load(`${w} 32px Vazirmatn`, "آیه"))); } catch (e) {}
+  try { await Promise.all(["400", "500", "700"].map(w => document.fonts.load(`${w} 32px Vazirmatn`, "حفظ تدبری آیه"))); } catch (e) {}
+  const logo = c.brand ? await aysLogo() : null;
   const ctx = cv.getContext("2d"); ctx.direction = "rtl"; ctx.textBaseline = "middle";
   const inset = tpl === "katibe" ? 92 : 118, maxW = W - inset * 2;
   // the bottom of the text area: inside the frame, above the reference and the app's name
   const edge = tpl === "katibe" ? 150 : 104, topM = tpl === "katibe" ? 170 : 150;
-  const footH = () => edge + 56 + (tr && !ex ? 36 : 0) + (c.brand ? 38 : 0), foot = footH() + 20;
+  const footH = () => edge + 56 + (tr && !ex ? 36 : 0) + (c.brand ? AYS_BRAND_H + 10 : 0), foot = footH() + 20;
   // shrink the type until everything fits the card; a very long verse makes the card taller instead
   let az = words.length > 40 ? 58 : 72, fz = 38, H = H0, lay;
   const layout = () => {
@@ -337,7 +358,7 @@ async function aysDraw(cv, sn, ay) {
   // the reference, and the app's name, from the bottom of the frame upwards
   ctx.save(); ctx.textAlign = "center"; ctx.fillStyle = ink;
   let by = H - edge;
-  if (c.brand) { ctx.save(); ctx.globalAlpha = 0.75; ctx.fillStyle = orn; ctx.font = `500 24px ${FU}`; ctx.fillText("حفظ تدبری", W / 2, by - 14); ctx.restore(); by -= 38; }
+  if (c.brand) { aysBrand(ctx, W, by, logo, ink, orn, FU); by -= AYS_BRAND_H + 10; }
   if (tr && !ex) { ctx.save(); ctx.globalAlpha = 0.6; ctx.font = `400 22px ${FU}`; ctx.fillText(`ترجمه: ${transName()}`, W / 2, by - 14); ctx.restore(); by -= 36; }
   ctx.font = `700 36px ${FU}`; ctx.fillText(`${S[sn].name} - ${FA(ay)}`, W / 2, by - 24);
   ctx.restore();
