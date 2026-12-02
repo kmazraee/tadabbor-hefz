@@ -2199,6 +2199,8 @@ function home() {
   const searchBar = `<button class="searchbar" data-search aria-label="جستجو در همه‌جا"><span aria-hidden="true">${ICON_SEARCH}</span><span>جستجو: آیه، سوره، سیاق، دفتر تدبر…</span></button>`;
   // A new app version or new content: a banner at the very top of home (scripts/upd_banner.js)
   const updTop = updBanner();
+  // Simple mode (newcomers): one big button and three plain choices (scripts/simple_mode.js)
+  if (cfg.simple) return simpleHome(hello, updTop);
   const notices = `${qcfCard()}
   ${trActive ? `<section class="card"><h3>ذخیره ترجمه‌ها روی گوشی</h3><p class="small muted">${FA(TRANSLATIONS.filter(x => x[0] !== "none" && (x[3] || transLocal(x[0]))).length)} از ۱۳ ترجمه روی گوشی است.</p></section>` : ""}
   ${tipCard("home")}`;
@@ -2216,9 +2218,9 @@ function home() {
   return `
   ${hello}
   ${updTop}
-  ${aiCard()}
   ${journeyHero()}
   ${resumeCard()}
+  ${aiCard()}
   ${dayGoalCard(fresh)}
   ${todayCard(all, due, tdDue, weak, fresh)}
   ${searchBar}
@@ -5018,7 +5020,7 @@ function me() {
   const started = all.filter(x => status(x.k) !== "new" || isTad(x.k)).map(x => x.k);
   const backupOld = !cfg.lastBackup || (Date.now() - cfg.lastBackup) > 7 * 864e5;
   const g = menuGroups().find(x => x.sec === "me");
-  return `${topBar(`<h1>من</h1>`)}${meNav()}${tipCard("me")}
+  return `${topBar(`<h1>من</h1>`)}${meNav()}${simpleCard()}${tipCard("me")}
   <button class="searchbar" data-featfind aria-label="پیدا کردن امکانات برنامه"><span aria-hidden="true">${ICON_SEARCH}</span><span>دنبال چه امکانی هستید؟ مثلاً «آزمون» یا «دانلود»</span></button>
   ${backupOld && !fresh ? `<section class="card"><div class="row between"><span class="small">${cfg.lastBackup ? "بیش از یک هفته از آخرین پشتیبان گذشته." : "هنوز از پیشرفت و تدبرهایتان پشتیبان نگرفته‌اید."}</span><button class="small" data-settings>پشتیبان‌گیری</button></div></section>` : ""}
   <section class="card" style="gap:2px">${g.items.map(x => featBtn(x)).join("")}</section>
@@ -5679,6 +5681,7 @@ function openSettings() {
   const box = sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="تنظیمات">
   <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>تنظیمات</h2></header>
   <div class="body">
+    ${simpleSetting()}
     <section class="card"><h3>مشخصات شما</h3>
       <div class="field"><label for="pf-name">نام</label><input type="text" id="pf-name" value="${esc(cfg.name)}" autocomplete="given-name"></div>
       <div class="field"><label for="pf-phone">شماره همراه</label><input type="tel" id="pf-phone" value="${esc(cfg.phone)}" inputmode="numeric" dir="ltr" placeholder="09xxxxxxxxx" autocomplete="tel"></div>
@@ -6070,6 +6073,7 @@ const INTRO = [
   ["مسیر شما قدم‌به‌قدم است", "قدم اول «مبانی تدبر» است: فیلم‌های استاد علی صبوحی یا کتاب «آشنایی با دانش تدبر در قرآن کریم». بعد سطح ۱ باز می‌شود و هر سطح، با گذراندن سطح قبل."]
 ];
 function showIntro(i = 0) {
+  if (cfg.simple) return simpleIntro();
   const box = document.getElementById("intro");
   const [h, p] = INTRO[i];
   box.innerHTML = `<div class="intro" role="dialog" aria-modal="true" aria-label="معرفی برنامه">
@@ -6101,6 +6105,7 @@ window.__back = () => {
 /*PICKER*/
 /*IOSUI*/
 /*UPDBANNER*/
+/*SIMPLE*/
 
 mushafPage = 1;
 if (window.__oldWebView) throw new Error("old webview");

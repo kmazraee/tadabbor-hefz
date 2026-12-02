@@ -2405,6 +2405,8 @@ function home() {
   const searchBar = `<button class="searchbar" data-search aria-label="جستجو در همه‌جا"><span aria-hidden="true">${ICON_SEARCH}</span><span>جستجو: آیه، سوره، سیاق، دفتر تدبر…</span></button>`;
   // A new app version or new content: a banner at the very top of home (scripts/upd_banner.js)
   const updTop = updBanner();
+  // Simple mode (newcomers): one big button and three plain choices (scripts/simple_mode.js)
+  if (cfg.simple) return simpleHome(hello, updTop);
   const notices = `${qcfCard()}
   ${trActive ? `<section class="card"><h3>ذخیره ترجمه‌ها روی گوشی</h3><p class="small muted">${FA(TRANSLATIONS.filter(x => x[0] !== "none" && (x[3] || transLocal(x[0]))).length)} از ۱۳ ترجمه روی گوشی است.</p></section>` : ""}
   ${tipCard("home")}`;
@@ -2422,9 +2424,9 @@ function home() {
   return `
   ${hello}
   ${updTop}
-  ${aiCard()}
   ${journeyHero()}
   ${resumeCard()}
+  ${aiCard()}
   ${dayGoalCard(fresh)}
   ${todayCard(all, due, tdDue, weak, fresh)}
   ${searchBar}
@@ -5224,7 +5226,7 @@ function me() {
   const started = all.filter(x => status(x.k) !== "new" || isTad(x.k)).map(x => x.k);
   const backupOld = !cfg.lastBackup || (Date.now() - cfg.lastBackup) > 7 * 864e5;
   const g = menuGroups().find(x => x.sec === "me");
-  return `${topBar(`<h1>من</h1>`)}${meNav()}${tipCard("me")}
+  return `${topBar(`<h1>من</h1>`)}${meNav()}${simpleCard()}${tipCard("me")}
   <button class="searchbar" data-featfind aria-label="پیدا کردن امکانات برنامه"><span aria-hidden="true">${ICON_SEARCH}</span><span>دنبال چه امکانی هستید؟ مثلاً «آزمون» یا «دانلود»</span></button>
   ${backupOld && !fresh ? `<section class="card"><div class="row between"><span class="small">${cfg.lastBackup ? "بیش از یک هفته از آخرین پشتیبان گذشته." : "هنوز از پیشرفت و تدبرهایتان پشتیبان نگرفته‌اید."}</span><button class="small" data-settings>پشتیبان‌گیری</button></div></section>` : ""}
   <section class="card" style="gap:2px">${g.items.map(x => featBtn(x)).join("")}</section>
@@ -6093,6 +6095,7 @@ function openSettings() {
   const box = sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="تنظیمات">
   <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>تنظیمات</h2></header>
   <div class="body">
+    ${simpleSetting()}
     <section class="card"><h3>مشخصات شما</h3>
       <div class="field"><label for="pf-name">نام</label><input type="text" id="pf-name" value="${esc(cfg.name)}" autocomplete="given-name"></div>
       <div class="field"><label for="pf-phone">شماره همراه</label><input type="tel" id="pf-phone" value="${esc(cfg.phone)}" inputmode="numeric" dir="ltr" placeholder="09xxxxxxxxx" autocomplete="tel"></div>
@@ -6484,6 +6487,7 @@ const INTRO = [
   ["مسیر شما قدم‌به‌قدم است", "قدم اول «مبانی تدبر» است: فیلم‌های استاد علی صبوحی یا کتاب «آشنایی با دانش تدبر در قرآن کریم». بعد سطح ۱ باز می‌شود و هر سطح، با گذراندن سطح قبل."]
 ];
 function showIntro(i = 0) {
+  if (cfg.simple) return simpleIntro();
   const box = document.getElementById("intro");
   const [h, p] = INTRO[i];
   box.innerHTML = `<div class="intro" role="dialog" aria-modal="true" aria-label="معرفی برنامه">
@@ -7528,7 +7532,7 @@ const ubLater = {app: "", meta: ""};          // what the user put off in this r
 // CHANGES comes from CHANGELOG.md at build time: what changed in this version and the ones before it.
 // A newer release's notes come from its GitHub release text, between <!--changes--> and <!--/changes--> (written by the
 // Android workflow from the same CHANGELOG.md), so this copy of the app can show what the next one brings.
-const CHANGES = [["next",["تنظیم تازه «اندازه متن قرآن» (در تنظیمات و ابزارهای مصحف): متن قرآن تا دو برابر درشت می‌شود و کلمه‌ها پشت سر هم می‌آیند تا راحت خوانده شوند.","با «اندازه متن برنامه» بزرگ، صفحه مصحف دیگر ریز نمی‌شود، شماره صفحه زیر پلیر نمی‌رود و نام سوره در نوار بالا کامل دیده می‌شود.","منوی آیه (کپی و اشتراک) در متن بزرگ از صفحه بیرون نمی‌زند و کلیدهای روشن/خاموش درست نشان داده می‌شوند.","اگر فونت گوشی بزرگ باشد، برنامه هم بار اول با متن بزرگ‌تر باز می‌شود."]],["0.18.10",["پایین تصویر آیه حالا لوگوی برنامه و زیر آن نام «حفظ تدبری» با قلم وزیرمتن می‌آید."]],["0.18.9",["انگشت را روی یک آیه در مصحف نگه دارید تا منوی آیه باز شود: کپی متن، اشتراک متن و ترجمه، اشتراک صوت آیه با قاری انتخابی، و اشتراک تصویر آیه.","تصویر آیه با خط همان مصحف ساخته می‌شود و می‌تواند فقط آیه، همراه ترجمه، همراه تدبر یا همراه یک نکته باشد؛ با سه قالب، شش رنگ و سه اندازه (پست، مربع، استوری).","در «رفتن به» و فهرست سوره‌ها نام سوره دیگر دو بار (فارسی و عربی) نوشته نمی‌شود؛ جست‌وجو با نام عربی همچنان کار می‌کند.","شماره صفحه و جزء و حزب پایین صفحه قرآن دیگر زیر پخش‌کننده نمی‌رود و کامل دیده می‌شود."]],["0.18.8",["پخش‌کننده صفحه قرآن دو ردیفه شد: نام کامل قاری دیده می‌شود و صفحه مصحف همیشه بالای پخش‌کننده می‌ماند.","سایت وقتی اینترنت کند است یا گوگل در دسترس نیست، دیگر روی صفحه آغاز گیر نمی‌کند و بی‌پایان نمی‌چرخد."]],["0.18.7",["پخش قرائت قاری دوباره کار می‌کند (در نسخه‌های ۰٫۱۸٫۵ و ۰٫۱۸٫۶ صدایی پخش نمی‌شد).","پخش‌کننده پایین صفحه قرآن همیشه دیده می‌شود و قاری را از همان نوار می‌توانید عوض کنید.","در فهرست قاری‌ها، قاری‌هایی که سوره فعلی را دانلود کرده‌اید اول می‌آیند.","شماره سیاق و فصل بالای علامت‌های قرمز مصحف نوشته می‌شود و تعداد سیاق‌ها و فصل‌های هر سوره روی سرلوحه سوره آمده است.","پخش‌کننده نشان می‌دهد آیه در حال پخش در کدام سیاق و فصل است.","ظاهر برنامه به سبک iOS درآمد (نوار پایین و سرصفحه‌های شیشه‌ای، فهرست‌های گروه‌بندی‌شده)، و صفحه مصحف همان ظاهر کلاسیک خود را نگه داشت.","در نوار اعلان گوشی، نام سوره در حال پخش به‌صورت کم‌رنگ پس‌زمینه پخش‌کننده است.","هر بار که برنامه باز می‌شود، نسخه تازه بررسی می‌شود و اگر آمده باشد، بالای صفحه «امروز» خبر می‌دهد.","به‌روزرسانی فقط بعد از تأیید شما شروع می‌شود؛ پیش از تأیید، حجم، تاریخ و تغییرات نسخه تازه را می‌بینید.","فهرست تغییرات هر نسخه به فارسی در بخش به‌روزرسانی تنظیمات آمده است.","پیام امروز دستیار هوشمند کوتاه‌تر شد."]],["0.18.6",["دکمه برگشت حالا به صفحه قبلی برمی‌گردد، نه یک‌باره به صفحه «امروز»."]],["0.18.5",["بررسی به‌روزرسانی دیگر روی «در حال بررسی…» گیر نمی‌کند.","هنگام ضبط صدای خودتان، پخش قرائت متوقف می‌شود."]],["0.18.4",["پرانتز قرمز برای مرز سیاق‌ها و کروشه قرمز برای فصل‌ها در صفحه مصحف."]],["0.18.3",["پخش‌کننده جمع‌وجور در صفحه قرآن و کنترل پخش از نوار اعلان گوشی.","همه فهرست‌های انتخابی (قاری، سرعت، تکرار، ترجمه و…) ظاهر تازه و خواناتری گرفتند.","ظاهر تازه برای فهرست سوره‌ها و انتخاب سوره در مصحف."]],["0.18.2",["صدای ورق خوردن هنگام رفتن به صفحه بعد مصحف.","پخش‌کننده صفحه قرآن ثابت می‌ماند و آیه در حال پخش به شکل یک نوار رنگی دیده می‌شود."]],["0.18.1",["پخش قرائت بدون نیاز به لمس، خودش به آیه بعد می‌رود."]],["0.18.0",["کارت دستیار هوشمند بالای صفحه «امروز».","بعد از ورود با گوگل، برنامه خودش دوباره باز می‌شود."]],["0.17.2",["چیدمان قبلی صفحه «امروز» برگشت."]],["0.17.1",["پخش قرائت و ترجمه از نوار بالای صفحه قرآن."]],["0.17.0",["صفحه مصحف به شکل مصحف کلاسیک بازطراحی شد.","صفحه آغاز تازه با نشان حفظ تدبری."]],["0.16.0",["ورود با کد پیامکی یا حساب گوگل و همگام‌سازی پیشرفت میان دستگاه‌ها."]]];
+const CHANGES = [["next",["حالت ساده برای تازه‌واردها: صفحه اول یک دکمه بزرگ «ادامه» دارد و سه کار روشن (خواندن، گوش دادن، حفظ). همه امکانات با یک لمس یا از تنظیمات باز می‌شود.","معرفی اول کار در سه قدم با نوشته درشت: خوش‌آمد، انتخاب کار، و تنظیم اندازه نوشته‌ها.","در حالت کامل، قدم بعدی و «ادامه از آخرین جا» بالای صفحه اول آمده و پیام دستیار زیر آن‌ها.","تنظیم تازه «اندازه متن قرآن» (در تنظیمات و ابزارهای مصحف): متن قرآن تا دو برابر درشت می‌شود و کلمه‌ها پشت سر هم می‌آیند تا راحت خوانده شوند.","با «اندازه متن برنامه» بزرگ، صفحه مصحف دیگر ریز نمی‌شود، شماره صفحه زیر پلیر نمی‌رود و نام سوره در نوار بالا کامل دیده می‌شود.","منوی آیه (کپی و اشتراک) در متن بزرگ از صفحه بیرون نمی‌زند و کلیدهای روشن/خاموش درست نشان داده می‌شوند.","اگر فونت گوشی بزرگ باشد، برنامه هم بار اول با متن بزرگ‌تر باز می‌شود."]],["0.18.10",["پایین تصویر آیه حالا لوگوی برنامه و زیر آن نام «حفظ تدبری» با قلم وزیرمتن می‌آید."]],["0.18.9",["انگشت را روی یک آیه در مصحف نگه دارید تا منوی آیه باز شود: کپی متن، اشتراک متن و ترجمه، اشتراک صوت آیه با قاری انتخابی، و اشتراک تصویر آیه.","تصویر آیه با خط همان مصحف ساخته می‌شود و می‌تواند فقط آیه، همراه ترجمه، همراه تدبر یا همراه یک نکته باشد؛ با سه قالب، شش رنگ و سه اندازه (پست، مربع، استوری).","در «رفتن به» و فهرست سوره‌ها نام سوره دیگر دو بار (فارسی و عربی) نوشته نمی‌شود؛ جست‌وجو با نام عربی همچنان کار می‌کند.","شماره صفحه و جزء و حزب پایین صفحه قرآن دیگر زیر پخش‌کننده نمی‌رود و کامل دیده می‌شود."]],["0.18.8",["پخش‌کننده صفحه قرآن دو ردیفه شد: نام کامل قاری دیده می‌شود و صفحه مصحف همیشه بالای پخش‌کننده می‌ماند.","سایت وقتی اینترنت کند است یا گوگل در دسترس نیست، دیگر روی صفحه آغاز گیر نمی‌کند و بی‌پایان نمی‌چرخد."]],["0.18.7",["پخش قرائت قاری دوباره کار می‌کند (در نسخه‌های ۰٫۱۸٫۵ و ۰٫۱۸٫۶ صدایی پخش نمی‌شد).","پخش‌کننده پایین صفحه قرآن همیشه دیده می‌شود و قاری را از همان نوار می‌توانید عوض کنید.","در فهرست قاری‌ها، قاری‌هایی که سوره فعلی را دانلود کرده‌اید اول می‌آیند.","شماره سیاق و فصل بالای علامت‌های قرمز مصحف نوشته می‌شود و تعداد سیاق‌ها و فصل‌های هر سوره روی سرلوحه سوره آمده است.","پخش‌کننده نشان می‌دهد آیه در حال پخش در کدام سیاق و فصل است.","ظاهر برنامه به سبک iOS درآمد (نوار پایین و سرصفحه‌های شیشه‌ای، فهرست‌های گروه‌بندی‌شده)، و صفحه مصحف همان ظاهر کلاسیک خود را نگه داشت.","در نوار اعلان گوشی، نام سوره در حال پخش به‌صورت کم‌رنگ پس‌زمینه پخش‌کننده است.","هر بار که برنامه باز می‌شود، نسخه تازه بررسی می‌شود و اگر آمده باشد، بالای صفحه «امروز» خبر می‌دهد.","به‌روزرسانی فقط بعد از تأیید شما شروع می‌شود؛ پیش از تأیید، حجم، تاریخ و تغییرات نسخه تازه را می‌بینید.","فهرست تغییرات هر نسخه به فارسی در بخش به‌روزرسانی تنظیمات آمده است.","پیام امروز دستیار هوشمند کوتاه‌تر شد."]],["0.18.6",["دکمه برگشت حالا به صفحه قبلی برمی‌گردد، نه یک‌باره به صفحه «امروز»."]],["0.18.5",["بررسی به‌روزرسانی دیگر روی «در حال بررسی…» گیر نمی‌کند.","هنگام ضبط صدای خودتان، پخش قرائت متوقف می‌شود."]],["0.18.4",["پرانتز قرمز برای مرز سیاق‌ها و کروشه قرمز برای فصل‌ها در صفحه مصحف."]],["0.18.3",["پخش‌کننده جمع‌وجور در صفحه قرآن و کنترل پخش از نوار اعلان گوشی.","همه فهرست‌های انتخابی (قاری، سرعت، تکرار، ترجمه و…) ظاهر تازه و خواناتری گرفتند.","ظاهر تازه برای فهرست سوره‌ها و انتخاب سوره در مصحف."]],["0.18.2",["صدای ورق خوردن هنگام رفتن به صفحه بعد مصحف.","پخش‌کننده صفحه قرآن ثابت می‌ماند و آیه در حال پخش به شکل یک نوار رنگی دیده می‌شود."]],["0.18.1",["پخش قرائت بدون نیاز به لمس، خودش به آیه بعد می‌رود."]],["0.18.0",["کارت دستیار هوشمند بالای صفحه «امروز».","بعد از ورود با گوگل، برنامه خودش دوباره باز می‌شود."]],["0.17.2",["چیدمان قبلی صفحه «امروز» برگشت."]],["0.17.1",["پخش قرائت و ترجمه از نوار بالای صفحه قرآن."]],["0.17.0",["صفحه مصحف به شکل مصحف کلاسیک بازطراحی شد.","صفحه آغاز تازه با نشان حفظ تدبری."]],["0.16.0",["ورود با کد پیامکی یا حساب گوگل و همگام‌سازی پیشرفت میان دستگاه‌ها."]]];
 function relNotes(body) {
   const m = String(body || "").match(/<!--\s*changes\s*-->([\s\S]*?)<!--\s*\/changes\s*-->/);
   return m ? m[1].split(/\r?\n/).map(l => l.trim()).filter(l => /^[-*•]\s+/.test(l)).map(l => l.replace(/^[-*•]\s+/, "")) : [];
@@ -7614,6 +7618,143 @@ setTimeout(updAuto, 2000);
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && Date.now() - (cfg.lastUpdateCheck || 0) > 30 * 60000) updAuto();
 });
+
+// ---------- simple mode: a calm start for newcomers (one big button, three plain choices); full mode keeps everything ----------
+// cfg.simple: true = simple home, 4 tabs, fewer tools per screen. New users start in it; people who already used the app stay in full mode.
+// cfg.goal: what the person chose in the first-run intro: "read" | "listen" | "hefz"
+if (cfg.simple === undefined) { cfg.simple = !cfg.seenIntro && !Object.keys(st.items).length && !Object.keys(st.notes).length; saveCfg(); }
+const SM_GOALS = {
+  read:   {ic: "📖", t: "قرآن بخوانم", d: "صفحه‌های مصحف را ورق بزنید و بخوانید"},
+  listen: {ic: "🎧", t: "قرآن گوش بدهم", d: "قاری می‌خواند و آیه‌ها روی صفحه رنگی می‌شوند"},
+  hefz:   {ic: "🌱", t: "قرآن حفظ کنم", d: "هر روز چند آیه، قدم‌به‌قدم و با مرور"}
+};
+function simpleSync() {
+  document.documentElement.classList.toggle("simple", !!cfg.simple);
+  const b = document.querySelector('.tabs button[data-tab="path"]');
+  if (b) { const tn = [...b.childNodes].find(n => n.nodeType === 3 && n.textContent.trim()); if (tn) tn.textContent = cfg.simple ? "حفظ" : "مسیر"; }
+}
+function setSimple(on, quiet) {
+  cfg.simple = !!on; saveCfg(); simpleSync();
+  if (!quiet) toast(on ? "حالت ساده روشن شد" : "همه امکانات روشن شد. برای برگشت به حالت ساده: تنظیمات");
+  if (!on && tab === "home") window.scrollTo(0, 0);
+  render();
+}
+// Where each choice goes
+function smLastPage() { return (st.last && st.last.page) || 1; }
+function smGo(goal) {
+  if (goal !== cfg.goal) { cfg.goal = goal; saveCfg(); }
+  document.getElementById("sheet").innerHTML = "";
+  if (goal === "read") { tab = "mushaf"; mushafPage = smLastPage(); render(); window.scrollTo(0, 0); return; }
+  if (goal === "listen") {
+    const at = mp.cur || firstOnPage(smLastPage());
+    tab = "mushaf"; mushafPage = pageOf(at[0], at[1]); render(); window.scrollTo(0, 0); mpStart(at[0], at[1]); return;
+  }
+  const a = smHefzAction();
+  if (a.k) return startSession(a.k, a.mode);
+  if (a.level) return openLevel(a.level);
+  tab = "path"; render(); window.scrollTo(0, 0);
+}
+function smHefzAction() {
+  const due = siyaqs().filter(x => status(x.k) === "due");
+  if (due.length) return {k: due[0].k, mode: "review", t: "مرور امروز", d: `${FA(due.length)} بخش برای مرور آماده است`};
+  if (!passed("intro") && !cfg.freePath) return {level: "intro", t: "شروع حفظ", d: "قدم اول: آشنایی کوتاه با تدبر"};
+  const nx = nextToLearn();
+  if (nx) { const it = st.items[nx.k]; return {k: nx.k, mode: "learn", t: it ? "ادامه حفظ" : "حفظ بخش تازه", d: `سوره ${nx.s.name} · آیات ${FA(nx.q.s)} تا ${FA(nx.q.e)}`}; }
+  return {t: "مسیر حفظ", d: "قدم بعدی را ببینید"};
+}
+function smPrimary() {
+  const g = cfg.goal || "read";
+  if (g === "hefz") { const a = smHefzAction(); return {t: a.t, d: a.d, ic: SM_GOALS.hefz.ic}; }
+  const p = smLastPage(), [sn] = firstOnPage(p), started = !!(st.last && st.last.page);
+  if (g === "listen") return {ic: SM_GOALS.listen.ic, t: started || mp.cur ? "ادامه گوش دادن" : "گوش دادن به قرآن", d: `سوره ${S[mp.cur ? mp.cur[0] : sn].name}${mp.cur ? "" : " · صفحه " + FA(p)}`};
+  return {ic: SM_GOALS.read.ic, t: started ? "ادامه خواندن" : "شروع خواندن قرآن", d: `صفحه ${FA(p)} · سوره ${S[sn].name}`};
+}
+function simpleHome(hello, updTop) {
+  simpleSync();
+  const g = cfg.goal || "read", pr = smPrimary();
+  const others = Object.keys(SM_GOALS).filter(k => k !== g);
+  return `${hello}${updTop}${qcfCard()}
+  <button class="sm-main" data-smgo="${g}"><span class="sm-ic" aria-hidden="true">${pr.ic}</span><span class="sm-tx"><b>${pr.t}</b><span>${esc(pr.d)}</span></span><span class="sm-arrow" aria-hidden="true">‹</span></button>
+  <h2 class="sm-h">یا کار دیگری:</h2>
+  <div class="sm-list">
+    ${others.map(k => `<button class="sm-row" data-smgo="${k}"><span class="sm-ic" aria-hidden="true">${SM_GOALS[k].ic}</span><span class="sm-tx"><b>${SM_GOALS[k].t}</b><span>${SM_GOALS[k].d}</span></span></button>`).join("")}
+    <button class="sm-row" data-goto="map"><span class="sm-ic" aria-hidden="true">🔎</span><span class="sm-tx"><b>پیدا کردن یک سوره</b><span>فهرست ۱۱۴ سوره با نام و شماره</span></span></button>
+  </div>
+  <button class="sm-more" data-smfull>همه امکانات برنامه (تدبر، تمرین، دستیار و…)</button>`;
+}
+// Me page and settings: the switch between the two modes
+const simpleCard = () => cfg.simple ? `<section class="card sm-note"><b>حالت ساده روشن است</b><p class="small">فقط خواندن، گوش دادن و حفظ دیده می‌شود. تدبر، تمرین، آزمون و دستیار هوشمند با «همه امکانات» باز می‌شوند.</p><div class="row"><button class="btn-main" data-smfull>همه امکانات</button></div></section>` : "";
+const simpleSetting = () => `<section class="card"><h3>نوع نمایش</h3>
+  <label class="switch small"><span>حالت ساده<br><span class="muted">صفحه اول یک دکمه بزرگ دارد و فقط خواندن، گوش دادن و حفظ دیده می‌شود. خاموش: همه امکانات.</span></span><input type="checkbox" id="simple-mode" ${cfg.simple ? "checked" : ""}></label></section>`;
+document.addEventListener("change", e => { if (e.target && e.target.id === "simple-mode") { cfg.simple = e.target.checked; saveCfg(); simpleSync(); render(); toast(cfg.simple ? "حالت ساده روشن شد" : "همه امکانات روشن شد"); } });
+ACT["data-smgo"] = v => smGo(v);
+ACT["data-smfull"] = () => setSimple(false);
+
+// First run in simple mode: three big-print steps (welcome, what do you want to do, text size), then straight to that choice
+function simpleIntro(i = 0) {
+  const box = document.getElementById("intro");
+  const dots = `<div class="dots">${[0, 1, 2].map(j => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</div>`;
+  const nm = myName();
+  let body;
+  if (i === 0) body = `<h1>${nm ? "سلام " + esc(nm) + "،" : "سلام،"} خوش آمدید</h1>
+    <p>با این برنامه می‌توانید قرآن را <b>بخوانید</b>، <b>بشنوید</b> و کم‌کم <b>حفظ کنید</b>.</p>
+    <p>هر وقت گم شدید، دکمه «امروز» پایین صفحه شما را به صفحه اول برمی‌گرداند.</p>
+    <div class="row"><button class="sm-big" id="si-next">بعدی</button></div>`;
+  else if (i === 1) body = `<h1>امروز می‌خواهید چه کار کنید؟</h1>
+    <div class="sm-pick">${Object.entries(SM_GOALS).map(([k, x]) => `<button data-sipick="${k}"><span class="sm-ic" aria-hidden="true">${x.ic}</span><span class="sm-tx"><b>${x.t}</b><span>${x.d}</span></span></button>`).join("")}</div>
+    <p class="small">بعداً هم هر کدام را از صفحه اول می‌توانید انتخاب کنید.</p>`;
+  else body = `<h1>اندازه نوشته‌ها خوب است؟</h1>
+    <p>اگر نوشته‌ها ریز است، بزرگ‌ترش کنید:</p>
+    <div class="sm-size">${UISIZES.filter(([v]) => v >= 1).map(([v, l]) => `<button data-sisize="${v}" aria-pressed="${cfg.ui === v}">${l}</button>`).join("")}</div>
+    <div class="row"><button class="sm-big" id="si-go">${SM_GOALS[cfg.goal || "read"].ic} ${SM_GOALS[cfg.goal || "read"].t}</button></div>`;
+  box.innerHTML = `<div class="intro sintro" role="dialog" aria-modal="true" aria-label="شروع کار با برنامه">${dots}${body}
+    <button class="sm-skip" id="si-full">${i === 0 ? "با برنامه آشنا هستم؛ همه امکانات را می‌خواهم" : "رد شدن"}</button></div>`;
+  const done = () => { cfg.seenIntro = true; saveCfg(); box.innerHTML = ""; simpleSync(); render(); };
+  const on = (sel, f) => { const el = box.querySelector(sel); if (el) el.addEventListener("click", f); };
+  on("#si-next", () => simpleIntro(1));
+  box.querySelectorAll("[data-sipick]").forEach(b => b.addEventListener("click", () => { cfg.goal = b.dataset.sipick; saveCfg(); simpleIntro(2); }));
+  box.querySelectorAll("[data-sisize]").forEach(b => b.addEventListener("click", () => { cfg.ui = +b.dataset.sisize; saveCfg(); applySettings(); simpleIntro(2); }));
+  on("#si-go", () => { done(); smGo(cfg.goal || "read"); });
+  on("#si-full", () => { if (i === 0) { cfg.simple = false; saveCfg(); simpleSync(); showIntro(0); } else done(); });
+  const f = box.querySelector("#si-next, [data-sipick], #si-go"); if (f) setTimeout(() => f.focus(), 50);
+}
+
+(function () {
+  const css = `
+  .sm-main{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--lapis);color:var(--on-lapis);border:none;border-radius:24px;padding:22px 20px;min-height:96px;box-shadow:0 6px 18px color-mix(in srgb,var(--lapis) 28%,transparent)}
+  .sm-main .sm-tx b{font-size:22px}
+  .sm-main .sm-tx span{opacity:.9;font-size:15px}
+  .sm-main .sm-tx span{color:inherit}
+  .sm-main .sm-arrow{font-size:28px;margin-inline-start:auto;opacity:.85}
+  .sm-ic{font-size:30px;line-height:1;flex:none;width:44px;text-align:center}
+  .sm-tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+  .sm-tx b{font-size:18px;font-weight:800}
+  .sm-tx span{font-size:14px;color:var(--muted);line-height:1.6}
+  .sm-h{font-size:16px;margin:10px 4px 0;color:var(--muted);font-weight:700}
+  .sm-list{display:flex;flex-direction:column;gap:10px}
+  .sm-row{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:16px;min-height:76px}
+  .sm-more{background:transparent;color:var(--lapis);font-weight:700;margin-top:6px;text-decoration:underline;text-underline-offset:4px}
+  .sm-note{border:2px solid var(--lapis)}
+  html.simple .tabs button[data-tab="review"]{display:none}
+  html.simple .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+  html.simple main[data-tab="home"] .counters,html.simple main[data-tab="map"] .qtools,html.simple .card.tip{display:none}
+  .sintro{gap:18px;overflow-y:auto}
+  .sintro h1{font-size:30px;line-height:1.5}
+  .sintro p{font-size:19px;line-height:1.9}
+  .sintro p.small{font-size:15px}
+  .sintro .sm-big{font-size:20px;padding:14px 30px;min-height:56px;border-radius:999px}
+  .sintro .sm-skip{background:transparent;color:inherit;opacity:.85;font-weight:400;font-size:15px;text-decoration:underline;text-underline-offset:4px;align-self:flex-start;padding:10px 0;min-height:44px}
+  .sm-pick{display:flex;flex-direction:column;gap:12px}
+  .sm-pick button{display:flex;align-items:center;gap:14px;text-align:start;padding:16px;border-radius:20px;min-height:84px}
+  .sm-pick .sm-tx b{font-size:20px}
+  .sm-pick .sm-tx span{color:inherit;opacity:.75;font-size:15px}
+  .sm-size{display:flex;flex-wrap:wrap;gap:10px}
+  .sm-size button{flex:1 1 40%;font-size:18px;min-height:56px;background:transparent;color:inherit;border:2px solid currentColor;opacity:.85}
+  .sm-size button[aria-pressed="true"]{background:var(--on-lapis);color:var(--lapis);opacity:1}
+  html.site .sintro{max-width:none}`;
+  const s = document.createElement("style"); s.textContent = css; document.head.appendChild(s);
+  simpleSync();
+})();
 
 
 mushafPage = 1;

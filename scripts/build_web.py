@@ -97,6 +97,7 @@ tpl = tpl.replace("/*PICKER*/", (ROOT / "scripts/picker.js").read_text(encoding=
 tpl = tpl.replace("/*IOSUI*/", (ROOT / "scripts/ios_ui.js").read_text(encoding="utf-8"))
 tpl = tpl.replace("/*IOSCSS*/", (ROOT / "scripts/ios_theme.css").read_text(encoding="utf-8"))
 tpl = tpl.replace("/*UPDBANNER*/", (ROOT / "scripts/upd_banner.js").read_text(encoding="utf-8"))
+tpl = tpl.replace("/*SIMPLE*/", (ROOT / "scripts/simple_mode.js").read_text(encoding="utf-8"))
 # Persian change notes per version (CHANGELOG.md), shown in Settings › Update: [["0.18.6", ["…", …]], …]; "next" = not yet released
 _changes, _cur = [], None
 for _ln in re.sub(r"<!--.*?-->", "", (ROOT / "CHANGELOG.md").read_text(encoding="utf-8"), flags=re.S).splitlines():
