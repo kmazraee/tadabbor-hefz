@@ -219,12 +219,14 @@
     const visible = () => items.filter(x => !x.hidden);
 
     if (wide) {   // popover under (or above) the field, as wide as the field
-      const r = btn.getBoundingClientRect(), w = Math.min(Math.max(r.width, short ? 340 : 300), 420, innerWidth - 24);
-      const below = innerHeight - r.bottom - 12, above = r.top - 12, up = below < 300 && above > below;
+      // screen pixels from getBoundingClientRect / innerWidth; the panel lives in <body>, zoomed by «اندازه متن برنامه»
+      const z = typeof zf === "function" ? zf() : 1, R = btn.getBoundingClientRect(), r = {top: R.top / z, bottom: R.bottom / z, right: R.right / z, width: R.width / z}, vw = innerWidth / z, vh = innerHeight / z;
+      const w = Math.min(Math.max(r.width, short ? 340 : 300), 420, vw - 24);
+      const below = vh - r.bottom - 12, above = r.top - 12, up = below < 300 && above > below;
       panel.style.width = w + "px";
       panel.style.maxHeight = Math.max(220, Math.min(460, up ? above : below)) + "px";
-      panel.style.left = Math.min(Math.max(12, r.right - w), innerWidth - w - 12) + "px";
-      if (up) panel.style.bottom = (innerHeight - r.top + 6) + "px"; else panel.style.top = (r.bottom + 6) + "px";
+      panel.style.left = Math.min(Math.max(12, r.right - w), vw - w - 12) + "px";
+      if (up) panel.style.bottom = (vh - r.top + 6) + "px"; else panel.style.top = (r.bottom + 6) + "px";
       addEventListener("resize", closeOnResize);
     }
     btn.setAttribute("aria-expanded", "true");

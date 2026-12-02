@@ -104,14 +104,17 @@ function openAyMenu(vk) {
       <button role="menuitem" data-ays="image">${AYS_SVG.image}<span>اشتراک تصویر</span></button>
     </div><i class="ays-tip"></i></div>`;
   document.body.appendChild(m);
-  const pop = m.querySelector(".ays-pop"), tip = m.querySelector(".ays-tip"), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  // worked out in screen pixels, then set in the CSS pixels of <body> (zoomed by «اندازه متن برنامه»)
+  const z = zf(), pop = m.querySelector(".ays-pop"), tip = m.querySelector(".ays-tip");
+  pop.style.width = Math.min(300, (innerWidth - 20) / z) + "px";
+  const pw = pop.offsetWidth * z, ph = pop.offsetHeight * z;
   const vw = innerWidth, vh = innerHeight, below = bot + 12 + ph < vh - 8 || top - 12 - ph < 8;
   // the menu points at the verse's last line when it opens below it, at its first line when above
   const cx = lineMid(below ? rs.filter(r => r.bottom >= bot - 4) : rs.filter(r => r.top <= top + 4));
   const left = Math.max(10, Math.min(vw - pw - 10, cx - pw / 2));
   let y = below ? bot + 12 : top - 12 - ph; y = Math.max(8, Math.min(vh - ph - 8, y));
-  pop.style.left = left + "px"; pop.style.top = y + "px";
-  tip.classList.add(below ? "up" : "down"); tip.style.left = Math.max(18, Math.min(pw - 18, cx - left)) + "px";
+  pop.style.left = left / z + "px"; pop.style.top = y / z + "px";
+  tip.classList.add(below ? "up" : "down"); tip.style.left = Math.max(18, Math.min(pw - 18, cx - left)) / z + "px";
   // the finger that opened the menu is still down: the click or context menu its lifting makes must not close it
   const t0 = Date.now(), veil = m.querySelector("[data-ays-x]");
   veil.addEventListener("click", () => { if (Date.now() - t0 > 450) closeAyMenu(); });
