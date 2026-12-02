@@ -445,6 +445,12 @@ public class MainActivity extends Activity {
         }
 
         /** Whether the phone is in dark mode (the WebView does not pass this on to the page). */
+        // The phone's font size (Settings › Display › Font size); the app's own text size starts from it on first launch
+        @JavascriptInterface
+        public float fontScale() {
+            return getResources().getConfiguration().fontScale;
+        }
+
         @JavascriptInterface
         public boolean isNight() {
             return (getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES;
