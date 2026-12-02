@@ -363,7 +363,7 @@ video{width:100%;border-radius:10px;background:#000}
 .stepper::before{content:"";position:absolute;inset-inline:7%;top:19px;height:2px;background:var(--line)}
 .step{all:unset;cursor:pointer;flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;position:relative;color:var(--ink);text-align:center}
 .step:focus-visible i{outline:2px solid var(--lapis);outline-offset:2px}
-.step i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);font-size:14px;font-weight:800}
+.step i{font-style:normal;width:min(36px,100%);height:auto;aspect-ratio:1;box-sizing:border-box;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);font-size:14px;font-weight:800}
 .step.done i{background:var(--st-solid);border-color:var(--st-solid);color:#fff}
 .step.cur i{background:var(--gold);border-color:var(--gold);color:#fff;box-shadow:0 0 0 4px var(--gold-soft)}
 .step.cur span{font-weight:800}
@@ -435,6 +435,16 @@ footer.note{font-size:12px;color:var(--muted);text-align:center}
 .mw.sql::after{content:attr(data-lbl);position:absolute;right:-.1em;bottom:80%;font-family:var(--f-ui);font-size:clamp(9px,.3em,12px);font-weight:700;line-height:1;white-space:nowrap;direction:rtl;color:var(--sq-par);opacity:.8;pointer-events:none}
 .mw.sql.mask::after{color:var(--sq-par)}
 @media (min-width:700px){.mw.sql::after{bottom:88%}} /* tall letters (alif, madda) reach higher at large mushaf sizes */
+/* «اندازه متن قرآن» above 100%: the words of the page flow on in bigger text (banner and basmala stay centred lines) */
+.mpage.flow{text-align:justify;text-align-last:right;line-height:var(--q-lh)}
+.mpage.flow .mrow:not(:has(.center)){display:inline}
+.mpage.flow .mrow:not(:has(.center)) .mmark{display:none}
+.mpage.flow .mline:not(.center){display:inline;white-space:normal}
+.mpage.flow .mline:not(.center)>span{display:inline-block;padding-inline:.09em;border-radius:0;line-height:var(--q-lh)}
+.mpage.flow .mline.hl-p::before,.mpage.flow .mline.hl-s::after{display:none}
+.mpage.flow .mrow:has(.center){margin-block:.25em}
+.mpage.flow .mrow:has(.center) .mline{font-size:calc(1em * min(1.2, var(--qs,1)) / var(--qs,1))} /* banner and basmala: a little bigger only, they must fit the width */
+.mpage.flow .mfoot2{margin-top:.6em}
 .mfoot{text-align:center;font-size:12px;color:var(--muted);font-family:var(--f-ui);margin-top:4px}
 .mlabel{font-family:var(--f-ui);font-size:12px;font-weight:700;color:var(--lapis);display:flex;align-items:center;gap:6px;margin:4px 0 0}
 .mlabel::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--lapis)}
@@ -448,9 +458,9 @@ footer.note{font-size:12px;color:var(--muted);text-align:center}
 body.reading{background:var(--rd-bg)}
 body.reading main{padding-inline:10px;padding-top:6px;gap:6px}
 .reader{display:flex;flex-direction:column;gap:4px}
-.rbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:48px;color:var(--muted)}
+.rbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:48px;color:var(--muted);zoom:var(--ui-inv,1)}
 .rbar button{border:none;background:none;color:inherit;padding:0;min-height:44px}
-.rb-sura{justify-self:start;display:flex;align-items:center;gap:4px;font-weight:700;font-size:15px;padding-inline:4px!important;max-width:100%;overflow:hidden;white-space:nowrap}
+.rb-sura{justify-self:start;display:flex;align-items:center;gap:4px;font-weight:700;font-size:min(calc(15px * var(--ui-z,1)),19px);padding-inline:4px!important;max-width:100%;overflow:hidden;white-space:nowrap}
 .rb-sura svg{width:14px;height:14px;opacity:.6;flex:none}
 .rb-end{justify-self:end;display:flex;gap:2px}
 .rb-ic{width:44px;height:44px;display:grid;place-items:center;border-radius:50%}
@@ -532,7 +542,7 @@ body.reading .mpage.nomarks .mmark{display:none}
 .seg.seg3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .reader .mw.playing,.reader .me.playing,.reader .mline.hl-p::before{background:color-mix(in srgb,var(--st-learn) 24%,transparent)}
 /* page footer: juz · page number pill · hizb */
-.mfoot2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-family:var(--f-ui);font-size:13px;color:var(--muted);margin-top:10px;padding-inline:6px}
+.mfoot2{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;white-space:nowrap;font-family:var(--f-ui);font-size:13px;color:var(--muted);margin-top:10px;padding-inline:6px}
 .mfoot2>span:last-child{justify-self:end}
 .pgpill{min-width:68px;min-height:34px;padding:2px 16px;border:1.5px solid var(--page-edge);border-radius:999px;background:none;color:var(--ink);font-size:15px;font-weight:600;display:grid;place-items:center}
 .mnav2{display:none;justify-content:space-between}
@@ -547,6 +557,7 @@ body.reading:not(.chrome) .player{bottom:calc(12px + env(safe-area-inset-bottom,
    the page keeps that much room below it (--pl-h, set by plSync) so no verse, juz or page number ends up under the card */
 .reader .player.pcard{position:fixed;inset-inline:0;margin-inline:auto;width:min(calc(100% - 20px),460px);transition:bottom .2s ease}
 /* a solid strip behind the card: the text stops above the player instead of showing around or below it */
+.reader #player{zoom:var(--pl-z,1)}
 body.reading.has-pl::after{content:"";position:fixed;inset-inline:0;bottom:0;z-index:3;height:calc(var(--pl-h,0px) + 22px + env(safe-area-inset-bottom,0px));background:var(--rd-bg);transition:height .2s ease}
 body.reading.chrome.has-pl::after{height:calc(var(--pl-h,0px) + 94px + env(safe-area-inset-bottom,0px))}
 body.reading.has-pl main{padding-bottom:calc(var(--pl-h,0px) + 28px + env(safe-area-inset-bottom,0px))}
@@ -1072,7 +1083,7 @@ html.ios .chips button[aria-pressed="true"]{background:var(--lapis);color:var(--
 
 /* ---- iOS switch for the settings checkboxes ---- */
 html.ios .switch input[type=checkbox]{-webkit-appearance:none;appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill2);position:relative;flex:none;cursor:pointer;transition:background .25s ease;margin:0}
-html.ios .switch input[type=checkbox]::after{content:"";position:absolute;top:2px;inset-inline-end:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .35s var(--spring)}
+html.ios .switch input[type=checkbox]::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .35s var(--spring)}
 html.ios .switch input[type=checkbox]:checked{background:#34C759}
 html.ios .switch input[type=checkbox]:checked::after{transform:translateX(-20px)}
 html.ios[dir=ltr] .switch input[type=checkbox]:checked::after{transform:translateX(20px)}
@@ -1280,8 +1291,11 @@ const siteName = n => SITE_NAME[n] || S[n].name;
 const load = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch (e) { return d; } };
 const store = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 const DEFAULTS = {theme: "light", accent: "green", qfont: "qcf", qlh: 1.9, ui: 1, reciter: "Parhizgar_48kbps", reps: 3, gate: true, trans: "safavi", seenIntro: false, lastBackup: null, qcfAsked: false, freePath: false, showWeak: true, name: "", phone: "", mpEnd: "surah", mpRep: 1, mpRangeRep: 1, mpTrans: "", tafsir: "mizan", dailyMin: 0, remind: false, remindAt: "20:00", tipOn: false, tipAt: "08:00", autoBackup: true, tips: {}, dayGoal: 0,
-  tscale: 1, rate: 1, mpGap: 0, mpTo: 0, contrast: false, motion: false};
+  tscale: 1, qscale: 1, rate: 1, mpGap: 0, mpTo: 0, contrast: false, motion: false};
 let cfg = Object.assign({}, DEFAULTS, load("tadabbor-settings", {}));
+// The app's WebView keeps its own text size (setTextZoom(100), the layout is measured), so a phone set to large fonts
+// starts the app at the matching «اندازه متن برنامه» once; after that the setting is the user's.
+if (!cfg.uiSys) { try { const f = IS_APP && Android.fontScale ? +Android.fontScale() : 0; if (f) { cfg.uiSys = 1; if (cfg.ui === 1 && f >= 1.08) cfg.ui = f >= 1.6 ? 1.4 : f >= 1.35 ? 1.25 : 1.1; localStorage.setItem("tadabbor-settings", JSON.stringify(cfg)); } } catch (e) {} }
 if (!RECITERS.some(r => r[0] === cfg.reciter)) cfg.reciter = DEFAULTS.reciter;
 // One-time move of earlier installs to the new defaults: Parhizgar recitation and Safavi translation
 if ((cfg.defaultsV || 0) < 2) { cfg.reciter = DEFAULTS.reciter; cfg.trans = DEFAULTS.trans; cfg.defaultsV = 2; try { localStorage.setItem("tadabbor-settings", JSON.stringify(cfg)); } catch (e) {} }
@@ -1301,7 +1315,7 @@ let acct = load("tadabbor-account", null);                       // {token, id, 
 const syncMeta = Object.assign({localAt: 0, syncAt: 0, recId: null, remoteVer: "", cfgSig: "", sig: ""}, load("tadabbor-sync", {}));
 const syncSave = () => store("tadabbor-sync", syncMeta);
 // Settings that belong to one device (or are private) are not sent to the server
-const DEVICE_KEYS = ["lastBackup", "lastAutoPath", "lastAutoDay", "autoBackup", "remind", "remindAt", "tipOn", "tipAt", "ui", "tscale", "phone", "seenIntro",
+const DEVICE_KEYS = ["lastBackup", "lastAutoPath", "lastAutoDay", "autoBackup", "remind", "remindAt", "tipOn", "tipAt", "ui", "uiSys", "tscale", "qscale", "phone", "seenIntro",
   "lastUpdateCheck", "qcfAsked", "transAsked"];
 const syncSettings = () => Object.fromEntries(Object.entries(cfg).filter(([k]) => !DEVICE_KEYS.includes(k)));
 let syncApplying = false, syncTimer = 0;
@@ -1329,6 +1343,10 @@ function applySettings() {
   r.style.setProperty("--f-q", TEXTFONT[cfg.qfont]);
   r.style.setProperty("--q-lh", cfg.qlh);
   document.body.style.zoom = cfg.ui;
+  // the reader's top bar keeps its size (its six buttons would leave no room for the surah name); the name itself grows
+  r.style.setProperty("--ui-z", cfg.ui || 1); r.style.setProperty("--ui-inv", 1 / (cfg.ui || 1));
+  // the reader's player card grows at most 15% (bigger, its labels would break into many short lines and push the page up)
+  r.style.setProperty("--pl-z", Math.min(cfg.ui || 1, 1.15) / (cfg.ui || 1));
 }
 
 // The theme in force now: "night" and "system" resolve here ("system" asks the phone inside the app,
@@ -1583,32 +1601,40 @@ function firstWordLine(pg, vk) { return pg.lines.findIndex(l => l.some(w => w[3]
 // Fit every page line to the page width (the mushaf is a fixed 15-line layout)
 function fitPages(root) {
   const base = 20, pages = [...(root || document).querySelectorAll(".mpage")].map(p => ({p, lines: [...p.querySelectorAll(".mline:not(.center)")]})).filter(x => x.lines.length);
-  pages.forEach(x => { x.p.style.fontSize = base + "px"; x.p.style.maxWidth = ""; });
+  // «اندازه متن قرآن» above 100% (reader only): the page keeps its words but they flow line after line in bigger text,
+  // and the page scrolls (a fixed 15-line page cannot get bigger than the screen's width)
+  const qs = qScale();
+  pages.forEach(x => { x.flow = qs > 1 && !!x.p.closest(".reader"); x.p.classList.toggle("flow", x.flow); x.p.style.fontSize = base + "px"; x.p.style.maxWidth = ""; x.p.style.removeProperty("--q-lh"); });
+  // the "اندازه متن برنامه" setting zooms the page: lengths measured on screen are divided by it to get CSS pixels
+  const z = zf();
   pages.forEach(x => {
+    if (x.flow) return;
     x.avail = x.lines[0].clientWidth;
     x.maxW = 0;
     x.lines.forEach(l => {
       const kids = l.children; if (!kids.length) return;
       const gap = parseFloat(getComputedStyle(l).columnGap) || 0;
       let w = gap * (kids.length - 1);
-      for (const c of kids) w += c.getBoundingClientRect().width;
+      for (const c of kids) w += c.getBoundingClientRect().width / z;
       if (w > x.maxW) x.maxW = w;
     });
   });
-  pages.forEach(x => { if (x.maxW > 0 && x.avail > 0) x.p.style.fontSize = Math.min(base * x.avail / x.maxW * 0.97, 44) + "px"; });
+  pages.forEach(x => {
+    if (x.flow) { x.p.style.fontSize = fitSize(x.p) * qs + "px"; x.p.style.setProperty("--qs", qs); return; }
+    if (x.maxW > 0 && x.avail > 0) x.p.style.fontSize = Math.min(base * x.avail / x.maxW * 0.97, 44) + "px";
+  });
   // The reader page spreads its 15 lines over the screen height, like a printed page (never tighter than the line-height setting)
   // It is laid out in the space between the top bar and the player card (or the bottom bar), so no line, and not the
   // footer (juz · page · hizb), ever ends up under the player: the lines close up a little first, and if the page still
   // does not fit (short screen, bottom bar shown) the text is made a little smaller.
   pages.forEach(x => {
-    x.p.style.removeProperty("--q-lh");
-    if (!x.p.closest(".reader")) return;
+    if (x.flow || !x.p.closest(".reader")) return;
     const rows = x.p.querySelectorAll(".mline").length; let fs = parseFloat(x.p.style.fontSize) || base;
     const foot = x.p.querySelector(".mfoot2"), pl = document.body.classList.contains("has-pl");
     const q = parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--q-lh")) || 1.9;
     const minLh = pl ? Math.min(q, 1.6) : q, floor = readerFloor();
     const top = x.p.getBoundingClientRect().top + window.scrollY;
-    const room = floor - top - (foot ? foot.offsetHeight + 10 : 0) - 8;
+    const room = (floor - top) / z - (foot ? foot.offsetHeight + 10 : 0) - 8;
     if (rows < 8 || room <= 0) return;
     // smaller text keeps its proportions: the page gets narrower with it (centred), so the words keep their spacing
     const w0 = x.p.offsetWidth, fs0 = fs, shrink = f => { fs = Math.max(f, fs0 * 0.35); x.p.style.fontSize = fs + "px"; x.p.style.maxWidth = Math.floor(w0 * fs / fs0) + "px"; };
@@ -1616,7 +1642,7 @@ function fitPages(root) {
     if (lh < minLh) { shrink(room / rows / minLh); lh = minLh; }
     x.p.style.setProperty("--q-lh", lh.toFixed(3));
     // the banner and the line boxes are not exactly rows × line height: measure and take off what still sticks out
-    const end = (foot || x.p).getBoundingClientRect().bottom + window.scrollY, over = end - floor;
+    const end = (foot || x.p).getBoundingClientRect().bottom + window.scrollY, over = (end - floor) / z;
     if (over > 0.5) {
       let lh2 = lh - over / rows / fs;
       if (lh2 < minLh) { shrink(fs * (rows * fs * lh - over) / (rows * fs * lh)); lh2 = minLh; }
@@ -1625,6 +1651,26 @@ function fitPages(root) {
   });
   hlBands();
 }
+// The font size that makes this page's longest line fill the page width (measured with the page briefly laid out as 15 lines)
+function fitSize(p) {
+  p.classList.remove("flow"); p.style.fontSize = "20px";
+  const z = zf(); let maxW = 0, avail = 0;
+  p.querySelectorAll(".mline:not(.center)").forEach(l => {
+    avail = avail || l.clientWidth;
+    const kids = l.children; if (!kids.length) return;
+    let w = (parseFloat(getComputedStyle(l).columnGap) || 0) * (kids.length - 1);
+    for (const c of kids) w += c.getBoundingClientRect().width / z;
+    maxW = Math.max(maxW, w);
+  });
+  p.classList.add("flow");
+  return maxW > 0 && avail > 0 ? Math.min(20 * avail / maxW * 0.97, 44) : 20;
+}
+// Size of the Quran text on the reader page (1 = the printed page fitted to the screen)
+const QSCALES = [1, 1.15, 1.3, 1.5, 1.75, 2];
+const qScale = () => Math.min(Math.max(+cfg.qscale || 1, 1), 2);
+// How much the "اندازه متن برنامه" setting (CSS zoom on <body>) enlarges things on screen: getBoundingClientRect() gives
+// screen pixels, while styles are set in CSS pixels. Measured, so it also works on WebViews with the older zoom behaviour.
+function zf() { const b = document.body, w = b.offsetWidth; return w ? (b.getBoundingClientRect().width / w) || 1 : 1; }
 
 // Where the Quran page has to end on the reader screen (in viewport pixels): just above the player card when it is shown,
 // otherwise above the bottom bar (when it is up) or the screen's edge.
@@ -1632,9 +1678,11 @@ function fitPages(root) {
 // above the strip, not just above the card: otherwise the bottom of the page pill (juz · page · hizb) is cut off by it.
 function readerFloor() {
   const b = document.body.classList, el = document.getElementById("player");
-  if (b.contains("has-pl") && el && !el.hidden) { const r = el.getBoundingClientRect(); return r.bottom - (plSync.h0 || r.height) - 16; }
+  if (b.contains("has-pl") && el && !el.hidden) { const r = el.getBoundingClientRect(), z = zf(), h = plSync.h0 || r.height;
+    // …and above the strip, which is sized in the page's CSS pixels while the card has a smaller zoom of its own
+    return Math.min(r.bottom - h - 16 * z, innerHeight - h - (b.contains("chrome") ? 94 : 22) * z - 6 * z); }
   const t = document.querySelector(".tabs");
-  if (b.contains("chrome") && t && !IS_SITE) return t.getBoundingClientRect().top - 8;
+  if (b.contains("chrome") && t && !IS_SITE) return t.getBoundingClientRect().top - 8 * zf();
   return window.innerHeight - 12;
 }
 
@@ -2082,11 +2130,13 @@ function hlBands() {
   for (const [c, k] of [["playing", "p"], ["sel", "s"]]) {
     const lines = new Set([...document.querySelectorAll(`.mline > .${c}`)].map(w => w.parentNode));
     lines.forEach(l => {
+      if (l.closest(".mpage.flow")) return;   // flowing text: each word keeps its own highlight
       const L = l.getBoundingClientRect(); if (!L.width) return;
       let a = Infinity, b = -Infinity;
       for (const w of l.children) if (w.classList.contains(c)) { const r = w.getBoundingClientRect(); a = Math.min(a, r.left); b = Math.max(b, r.right); }
-      l.style.setProperty(`--h${k}-l`, Math.max(0, a - L.left - 3).toFixed(1) + "px");
-      l.style.setProperty(`--h${k}-r`, Math.max(0, L.right - b - 3).toFixed(1) + "px");
+      const z = zf();
+      l.style.setProperty(`--h${k}-l`, Math.max(0, (a - L.left) / z - 3).toFixed(1) + "px");
+      l.style.setProperty(`--h${k}-r`, Math.max(0, (L.right - b) / z - 3).toFixed(1) + "px");
       l.classList.add("hl-" + k);
     });
   }
@@ -2095,9 +2145,11 @@ function hlBands() {
 function plSync() {
   const el = document.getElementById("player"), on = !!(el && !el.hidden && el.closest(".reader") && document.body.classList.contains("reading"));
   document.body.classList.toggle("has-pl", on);
-  if (on) document.documentElement.style.setProperty("--pl-h", el.offsetHeight + "px");
+  // heights on screen (the card has its own zoom inside the app's text-size zoom); --pl-h is used inside <body>, in its CSS pixels
+  const hs = on ? el.getBoundingClientRect().height : 0;
+  if (on) document.documentElement.style.setProperty("--pl-h", (hs / zf()).toFixed(1) + "px");
   // the closed card's height sets the page layout; opening the settings panel does not reflow the page
-  const h0 = on ? (mp.open ? plSync.h0 || el.offsetHeight : el.offsetHeight) : 0;
+  const h0 = on ? (mp.open ? plSync.h0 || hs : hs) : 0;
   if (on !== !!plSync.on || h0 !== plSync.h0) { plSync.on = on; plSync.h0 = h0; fitPages(); }
   if (on && window.ResizeObserver && plSync.el !== el) { plSync.el = el; if (!plSync.ro) plSync.ro = new ResizeObserver(plSync); plSync.ro.disconnect(); plSync.ro.observe(el); }
 }
@@ -2732,6 +2784,7 @@ function openMuTools() {
       <button id="mt-mine">🔖 یادداشت‌ها، نشانک‌ها و علاقه‌مندی‌ها</button>
       <button id="mt-audio">⬇ دانلود ترتیل برای پخش بدون اینترنت</button>
       <div class="row" style="flex-wrap:nowrap"><button class="small" style="flex:1" id="mt-search">جستجو در قرآن</button><button class="small" style="flex:1" id="mt-dark">${applySettings.dark ? "حالت روز" : "حالت شب"}</button><button class="small" style="flex:1" id="mt-set">تنظیمات</button></div>
+      <div class="row qsz" style="flex-wrap:nowrap;align-items:center"><span style="flex:1">اندازه متن قرآن: <b class="num" id="mt-qv">${FA(Math.round(qScale() * 100))}٪</b></span><button class="small" id="mt-qm" aria-label="کوچک‌تر کردن متن قرآن" ${qScale() <= 1 ? "disabled" : ""}>−</button><button class="small" id="mt-qp" aria-label="بزرگ‌تر کردن متن قرآن" ${qScale() >= 2 ? "disabled" : ""}>+</button></div>
       <label class="switch small"><span>نوار وضعیت سیاق کنار سطرها<br><span class="muted">رنگ هر سطر نشان می‌دهد سیاق آن تازه، در حال حفظ، تثبیت‌شده یا نیازمند مرور است.</span></span><input type="checkbox" id="mt-marks" ${cfg.mMarks !== false ? "checked" : ""}></label>
       ${cfg.mMarks !== false ? legend() : ""}
       <label class="switch small"><span>پرانتز قرمز سیاق‌ها و کروشه قرمز فصل‌ها<br><span class="muted">ابتدای هر سیاق «(» و انتهایش «)»، و ابتدای هر فصل «[» و انتهایش «]» قرمز می‌آید.</span></span><input type="checkbox" id="mt-paren" ${cfg.mParen !== false ? "checked" : ""}></label>
@@ -2747,6 +2800,9 @@ function openMuTools() {
   box.querySelector("#mt-search").addEventListener("click", () => { close(); openSearch(); });
   box.querySelector("#mt-dark").addEventListener("click", () => { toggleDark(); openMuTools(); });
   box.querySelector("#mt-set").addEventListener("click", () => { close(); openSettings(); });
+  const qStep = d => { const i = QSCALES.findIndex(v => v >= qScale() - 0.001), j = Math.min(Math.max((i < 0 ? 0 : i) + d, 0), QSCALES.length - 1); cfg.qscale = QSCALES[j]; saveCfg(); render(); openMuTools(); };
+  box.querySelector("#mt-qm").addEventListener("click", () => qStep(-1));
+  box.querySelector("#mt-qp").addEventListener("click", () => qStep(1));
   box.querySelector("#mt-marks").addEventListener("change", e => { cfg.mMarks = e.target.checked; saveCfg(); render(); openMuTools(); });
   box.querySelector("#mt-paren").addEventListener("change", e => { cfg.mParen = e.target.checked; saveCfg(); render(); openMuTools(); });
   box.querySelector("#mt-pgsnd").addEventListener("change", e => { cfg.pageSound = e.target.checked; saveCfg(); if (cfg.pageSound) pageSound(); });
@@ -6053,6 +6109,8 @@ function openSettings() {
       <div class="field"><span class="small">اندازه متن برنامه</span><div class="seg" data-group="ui">${UISIZES.map(([v, l]) => `<button data-v="${v}" aria-pressed="${cfg.ui === v}">${l}</button>`).join("")}</div></div>
       <div class="field"><label for="tscale">اندازه ترجمه، تفسیر و متن آیه‌ها: <span class="num" id="tscale-v">${FA(Math.round((cfg.tscale || 1) * 100))}٪</span></label><input type="range" id="tscale" min="${TSCALE_MIN}" max="${TSCALE_MAX}" step="0.05" value="${cfg.tscale || 1}" aria-describedby="tscale-ex">
         <p class="tr" id="tscale-ex">به نام خداوند بخشنده مهربان</p></div>
+      <div class="field"><label for="qscale">اندازه متن قرآن در صفحه مصحف: <span class="num" id="qscale-v">${FA(Math.round(qScale() * 100))}٪</span></label><input type="range" id="qscale" min="1" max="2" step="0.05" value="${qScale()}" aria-describedby="qscale-ex">
+        <p class="small muted" id="qscale-ex">۱۰۰٪ یعنی صفحه چاپی کامل در عرض گوشی. بزرگ‌تر که کنید، کلمه‌ها پشت سر هم با خط درشت‌تر می‌آیند و صفحه با کشیدن به بالا و پایین خوانده می‌شود.</p></div>
     </section>
     <section class="card"><h3>دسترس‌پذیری</h3>
       <label class="switch small"><span>کنتراست بالا<br><span class="muted">متن‌های کم‌رنگ پررنگ و مرزها واضح‌تر می‌شوند.</span></span><input type="checkbox" id="a11y-contrast" ${cfg.contrast ? "checked" : ""}></label>
@@ -6151,6 +6209,8 @@ function openSettings() {
   const ql = box.querySelector("#qlh"); ql.addEventListener("input", () => { set("qlh", +ql.value); box.querySelector("#qlh-v").textContent = FA((+ql.value).toFixed(2)); });
   box.querySelector("#reciter").addEventListener("change", e => set("reciter", e.target.value));
   const ts = box.querySelector("#tscale"); ts.addEventListener("input", () => { set("tscale", +ts.value); box.querySelector("#tscale-v").textContent = FA(Math.round(+ts.value * 100)) + "٪"; });
+  const qsc = box.querySelector("#qscale"); qsc.addEventListener("input", () => { cfg.qscale = +qsc.value; saveCfg(); box.querySelector("#qscale-v").textContent = FA(Math.round(+qsc.value * 100)) + "٪"; });
+  qsc.addEventListener("change", () => { if (tab === "mushaf") render(); });
   box.querySelector("#a11y-contrast").addEventListener("change", e => set("contrast", e.target.checked));
   box.querySelector("#a11y-motion").addEventListener("change", e => set("motion", e.target.checked));
   box.querySelector("#st-rate").addEventListener("change", e => setRate(+e.target.value));
@@ -6783,14 +6843,17 @@ function openAyMenu(vk) {
       <button role="menuitem" data-ays="image">${AYS_SVG.image}<span>اشتراک تصویر</span></button>
     </div><i class="ays-tip"></i></div>`;
   document.body.appendChild(m);
-  const pop = m.querySelector(".ays-pop"), tip = m.querySelector(".ays-tip"), pw = pop.offsetWidth, ph = pop.offsetHeight;
+  // worked out in screen pixels, then set in the CSS pixels of <body> (zoomed by «اندازه متن برنامه»)
+  const z = zf(), pop = m.querySelector(".ays-pop"), tip = m.querySelector(".ays-tip");
+  pop.style.width = Math.min(300, (innerWidth - 20) / z) + "px";
+  const pw = pop.offsetWidth * z, ph = pop.offsetHeight * z;
   const vw = innerWidth, vh = innerHeight, below = bot + 12 + ph < vh - 8 || top - 12 - ph < 8;
   // the menu points at the verse's last line when it opens below it, at its first line when above
   const cx = lineMid(below ? rs.filter(r => r.bottom >= bot - 4) : rs.filter(r => r.top <= top + 4));
   const left = Math.max(10, Math.min(vw - pw - 10, cx - pw / 2));
   let y = below ? bot + 12 : top - 12 - ph; y = Math.max(8, Math.min(vh - ph - 8, y));
-  pop.style.left = left + "px"; pop.style.top = y + "px";
-  tip.classList.add(below ? "up" : "down"); tip.style.left = Math.max(18, Math.min(pw - 18, cx - left)) + "px";
+  pop.style.left = left / z + "px"; pop.style.top = y / z + "px";
+  tip.classList.add(below ? "up" : "down"); tip.style.left = Math.max(18, Math.min(pw - 18, cx - left)) / z + "px";
   // the finger that opened the menu is still down: the click or context menu its lifting makes must not close it
   const t0 = Date.now(), veil = m.querySelector("[data-ays-x]");
   veil.addEventListener("click", () => { if (Date.now() - t0 > 450) closeAyMenu(); });
@@ -7319,12 +7382,14 @@ async function aysExport(share) {
     const visible = () => items.filter(x => !x.hidden);
 
     if (wide) {   // popover under (or above) the field, as wide as the field
-      const r = btn.getBoundingClientRect(), w = Math.min(Math.max(r.width, short ? 340 : 300), 420, innerWidth - 24);
-      const below = innerHeight - r.bottom - 12, above = r.top - 12, up = below < 300 && above > below;
+      // screen pixels from getBoundingClientRect / innerWidth; the panel lives in <body>, zoomed by «اندازه متن برنامه»
+      const z = typeof zf === "function" ? zf() : 1, R = btn.getBoundingClientRect(), r = {top: R.top / z, bottom: R.bottom / z, right: R.right / z, width: R.width / z}, vw = innerWidth / z, vh = innerHeight / z;
+      const w = Math.min(Math.max(r.width, short ? 340 : 300), 420, vw - 24);
+      const below = vh - r.bottom - 12, above = r.top - 12, up = below < 300 && above > below;
       panel.style.width = w + "px";
       panel.style.maxHeight = Math.max(220, Math.min(460, up ? above : below)) + "px";
-      panel.style.left = Math.min(Math.max(12, r.right - w), innerWidth - w - 12) + "px";
-      if (up) panel.style.bottom = (innerHeight - r.top + 6) + "px"; else panel.style.top = (r.bottom + 6) + "px";
+      panel.style.left = Math.min(Math.max(12, r.right - w), vw - w - 12) + "px";
+      if (up) panel.style.bottom = (vh - r.top + 6) + "px"; else panel.style.top = (r.bottom + 6) + "px";
       addEventListener("resize", closeOnResize);
     }
     btn.setAttribute("aria-expanded", "true");
@@ -7467,7 +7532,7 @@ const ubLater = {app: "", meta: ""};          // what the user put off in this r
 // CHANGES comes from CHANGELOG.md at build time: what changed in this version and the ones before it.
 // A newer release's notes come from its GitHub release text, between <!--changes--> and <!--/changes--> (written by the
 // Android workflow from the same CHANGELOG.md), so this copy of the app can show what the next one brings.
-const CHANGES = [["next",["حالت ساده برای تازه‌واردها: صفحه اول یک دکمه بزرگ «ادامه» دارد و سه کار روشن (خواندن، گوش دادن، حفظ). همه امکانات با یک لمس یا از تنظیمات باز می‌شود.","معرفی اول کار در سه قدم با نوشته درشت: خوش‌آمد، انتخاب کار، و تنظیم اندازه نوشته‌ها.","در حالت کامل، قدم بعدی و «ادامه از آخرین جا» بالای صفحه اول آمده و پیام دستیار زیر آن‌ها."]],["0.18.10",["پایین تصویر آیه حالا لوگوی برنامه و زیر آن نام «حفظ تدبری» با قلم وزیرمتن می‌آید."]],["0.18.9",["انگشت را روی یک آیه در مصحف نگه دارید تا منوی آیه باز شود: کپی متن، اشتراک متن و ترجمه، اشتراک صوت آیه با قاری انتخابی، و اشتراک تصویر آیه.","تصویر آیه با خط همان مصحف ساخته می‌شود و می‌تواند فقط آیه، همراه ترجمه، همراه تدبر یا همراه یک نکته باشد؛ با سه قالب، شش رنگ و سه اندازه (پست، مربع، استوری).","در «رفتن به» و فهرست سوره‌ها نام سوره دیگر دو بار (فارسی و عربی) نوشته نمی‌شود؛ جست‌وجو با نام عربی همچنان کار می‌کند.","شماره صفحه و جزء و حزب پایین صفحه قرآن دیگر زیر پخش‌کننده نمی‌رود و کامل دیده می‌شود."]],["0.18.8",["پخش‌کننده صفحه قرآن دو ردیفه شد: نام کامل قاری دیده می‌شود و صفحه مصحف همیشه بالای پخش‌کننده می‌ماند.","سایت وقتی اینترنت کند است یا گوگل در دسترس نیست، دیگر روی صفحه آغاز گیر نمی‌کند و بی‌پایان نمی‌چرخد."]],["0.18.7",["پخش قرائت قاری دوباره کار می‌کند (در نسخه‌های ۰٫۱۸٫۵ و ۰٫۱۸٫۶ صدایی پخش نمی‌شد).","پخش‌کننده پایین صفحه قرآن همیشه دیده می‌شود و قاری را از همان نوار می‌توانید عوض کنید.","در فهرست قاری‌ها، قاری‌هایی که سوره فعلی را دانلود کرده‌اید اول می‌آیند.","شماره سیاق و فصل بالای علامت‌های قرمز مصحف نوشته می‌شود و تعداد سیاق‌ها و فصل‌های هر سوره روی سرلوحه سوره آمده است.","پخش‌کننده نشان می‌دهد آیه در حال پخش در کدام سیاق و فصل است.","ظاهر برنامه به سبک iOS درآمد (نوار پایین و سرصفحه‌های شیشه‌ای، فهرست‌های گروه‌بندی‌شده)، و صفحه مصحف همان ظاهر کلاسیک خود را نگه داشت.","در نوار اعلان گوشی، نام سوره در حال پخش به‌صورت کم‌رنگ پس‌زمینه پخش‌کننده است.","هر بار که برنامه باز می‌شود، نسخه تازه بررسی می‌شود و اگر آمده باشد، بالای صفحه «امروز» خبر می‌دهد.","به‌روزرسانی فقط بعد از تأیید شما شروع می‌شود؛ پیش از تأیید، حجم، تاریخ و تغییرات نسخه تازه را می‌بینید.","فهرست تغییرات هر نسخه به فارسی در بخش به‌روزرسانی تنظیمات آمده است.","پیام امروز دستیار هوشمند کوتاه‌تر شد."]],["0.18.6",["دکمه برگشت حالا به صفحه قبلی برمی‌گردد، نه یک‌باره به صفحه «امروز»."]],["0.18.5",["بررسی به‌روزرسانی دیگر روی «در حال بررسی…» گیر نمی‌کند.","هنگام ضبط صدای خودتان، پخش قرائت متوقف می‌شود."]],["0.18.4",["پرانتز قرمز برای مرز سیاق‌ها و کروشه قرمز برای فصل‌ها در صفحه مصحف."]],["0.18.3",["پخش‌کننده جمع‌وجور در صفحه قرآن و کنترل پخش از نوار اعلان گوشی.","همه فهرست‌های انتخابی (قاری، سرعت، تکرار، ترجمه و…) ظاهر تازه و خواناتری گرفتند.","ظاهر تازه برای فهرست سوره‌ها و انتخاب سوره در مصحف."]],["0.18.2",["صدای ورق خوردن هنگام رفتن به صفحه بعد مصحف.","پخش‌کننده صفحه قرآن ثابت می‌ماند و آیه در حال پخش به شکل یک نوار رنگی دیده می‌شود."]],["0.18.1",["پخش قرائت بدون نیاز به لمس، خودش به آیه بعد می‌رود."]],["0.18.0",["کارت دستیار هوشمند بالای صفحه «امروز».","بعد از ورود با گوگل، برنامه خودش دوباره باز می‌شود."]],["0.17.2",["چیدمان قبلی صفحه «امروز» برگشت."]],["0.17.1",["پخش قرائت و ترجمه از نوار بالای صفحه قرآن."]],["0.17.0",["صفحه مصحف به شکل مصحف کلاسیک بازطراحی شد.","صفحه آغاز تازه با نشان حفظ تدبری."]],["0.16.0",["ورود با کد پیامکی یا حساب گوگل و همگام‌سازی پیشرفت میان دستگاه‌ها."]]];
+const CHANGES = [["next",["حالت ساده برای تازه‌واردها: صفحه اول یک دکمه بزرگ «ادامه» دارد و سه کار روشن (خواندن، گوش دادن، حفظ). همه امکانات با یک لمس یا از تنظیمات باز می‌شود.","معرفی اول کار در سه قدم با نوشته درشت: خوش‌آمد، انتخاب کار، و تنظیم اندازه نوشته‌ها.","در حالت کامل، قدم بعدی و «ادامه از آخرین جا» بالای صفحه اول آمده و پیام دستیار زیر آن‌ها.","تنظیم تازه «اندازه متن قرآن» (در تنظیمات و ابزارهای مصحف): متن قرآن تا دو برابر درشت می‌شود و کلمه‌ها پشت سر هم می‌آیند تا راحت خوانده شوند.","با «اندازه متن برنامه» بزرگ، صفحه مصحف دیگر ریز نمی‌شود، شماره صفحه زیر پلیر نمی‌رود و نام سوره در نوار بالا کامل دیده می‌شود.","منوی آیه (کپی و اشتراک) در متن بزرگ از صفحه بیرون نمی‌زند و کلیدهای روشن/خاموش درست نشان داده می‌شوند.","اگر فونت گوشی بزرگ باشد، برنامه هم بار اول با متن بزرگ‌تر باز می‌شود."]],["0.18.10",["پایین تصویر آیه حالا لوگوی برنامه و زیر آن نام «حفظ تدبری» با قلم وزیرمتن می‌آید."]],["0.18.9",["انگشت را روی یک آیه در مصحف نگه دارید تا منوی آیه باز شود: کپی متن، اشتراک متن و ترجمه، اشتراک صوت آیه با قاری انتخابی، و اشتراک تصویر آیه.","تصویر آیه با خط همان مصحف ساخته می‌شود و می‌تواند فقط آیه، همراه ترجمه، همراه تدبر یا همراه یک نکته باشد؛ با سه قالب، شش رنگ و سه اندازه (پست، مربع، استوری).","در «رفتن به» و فهرست سوره‌ها نام سوره دیگر دو بار (فارسی و عربی) نوشته نمی‌شود؛ جست‌وجو با نام عربی همچنان کار می‌کند.","شماره صفحه و جزء و حزب پایین صفحه قرآن دیگر زیر پخش‌کننده نمی‌رود و کامل دیده می‌شود."]],["0.18.8",["پخش‌کننده صفحه قرآن دو ردیفه شد: نام کامل قاری دیده می‌شود و صفحه مصحف همیشه بالای پخش‌کننده می‌ماند.","سایت وقتی اینترنت کند است یا گوگل در دسترس نیست، دیگر روی صفحه آغاز گیر نمی‌کند و بی‌پایان نمی‌چرخد."]],["0.18.7",["پخش قرائت قاری دوباره کار می‌کند (در نسخه‌های ۰٫۱۸٫۵ و ۰٫۱۸٫۶ صدایی پخش نمی‌شد).","پخش‌کننده پایین صفحه قرآن همیشه دیده می‌شود و قاری را از همان نوار می‌توانید عوض کنید.","در فهرست قاری‌ها، قاری‌هایی که سوره فعلی را دانلود کرده‌اید اول می‌آیند.","شماره سیاق و فصل بالای علامت‌های قرمز مصحف نوشته می‌شود و تعداد سیاق‌ها و فصل‌های هر سوره روی سرلوحه سوره آمده است.","پخش‌کننده نشان می‌دهد آیه در حال پخش در کدام سیاق و فصل است.","ظاهر برنامه به سبک iOS درآمد (نوار پایین و سرصفحه‌های شیشه‌ای، فهرست‌های گروه‌بندی‌شده)، و صفحه مصحف همان ظاهر کلاسیک خود را نگه داشت.","در نوار اعلان گوشی، نام سوره در حال پخش به‌صورت کم‌رنگ پس‌زمینه پخش‌کننده است.","هر بار که برنامه باز می‌شود، نسخه تازه بررسی می‌شود و اگر آمده باشد، بالای صفحه «امروز» خبر می‌دهد.","به‌روزرسانی فقط بعد از تأیید شما شروع می‌شود؛ پیش از تأیید، حجم، تاریخ و تغییرات نسخه تازه را می‌بینید.","فهرست تغییرات هر نسخه به فارسی در بخش به‌روزرسانی تنظیمات آمده است.","پیام امروز دستیار هوشمند کوتاه‌تر شد."]],["0.18.6",["دکمه برگشت حالا به صفحه قبلی برمی‌گردد، نه یک‌باره به صفحه «امروز»."]],["0.18.5",["بررسی به‌روزرسانی دیگر روی «در حال بررسی…» گیر نمی‌کند.","هنگام ضبط صدای خودتان، پخش قرائت متوقف می‌شود."]],["0.18.4",["پرانتز قرمز برای مرز سیاق‌ها و کروشه قرمز برای فصل‌ها در صفحه مصحف."]],["0.18.3",["پخش‌کننده جمع‌وجور در صفحه قرآن و کنترل پخش از نوار اعلان گوشی.","همه فهرست‌های انتخابی (قاری، سرعت، تکرار، ترجمه و…) ظاهر تازه و خواناتری گرفتند.","ظاهر تازه برای فهرست سوره‌ها و انتخاب سوره در مصحف."]],["0.18.2",["صدای ورق خوردن هنگام رفتن به صفحه بعد مصحف.","پخش‌کننده صفحه قرآن ثابت می‌ماند و آیه در حال پخش به شکل یک نوار رنگی دیده می‌شود."]],["0.18.1",["پخش قرائت بدون نیاز به لمس، خودش به آیه بعد می‌رود."]],["0.18.0",["کارت دستیار هوشمند بالای صفحه «امروز».","بعد از ورود با گوگل، برنامه خودش دوباره باز می‌شود."]],["0.17.2",["چیدمان قبلی صفحه «امروز» برگشت."]],["0.17.1",["پخش قرائت و ترجمه از نوار بالای صفحه قرآن."]],["0.17.0",["صفحه مصحف به شکل مصحف کلاسیک بازطراحی شد.","صفحه آغاز تازه با نشان حفظ تدبری."]],["0.16.0",["ورود با کد پیامکی یا حساب گوگل و همگام‌سازی پیشرفت میان دستگاه‌ها."]]];
 function relNotes(body) {
   const m = String(body || "").match(/<!--\s*changes\s*-->([\s\S]*?)<!--\s*\/changes\s*-->/);
   return m ? m[1].split(/\r?\n/).map(l => l.trim()).filter(l => /^[-*•]\s+/.test(l)).map(l => l.replace(/^[-*•]\s+/, "")) : [];
