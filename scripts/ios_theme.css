@@ -104,9 +104,11 @@ html.ios .chips button[aria-pressed="true"]{background:var(--lapis);color:var(--
 
 /* ---- iOS switch for the settings checkboxes ---- */
 html.ios .switch input[type=checkbox]{-webkit-appearance:none;appearance:none;width:51px;height:31px;border-radius:16px;background:var(--fill2);position:relative;flex:none;cursor:pointer;transition:background .25s ease;margin:0}
-html.ios .switch input[type=checkbox]::after{content:"";position:absolute;top:2px;inset-inline-start:2px;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .35s var(--spring)}
+html.ios .switch input[type=checkbox]::after{content:"";position:absolute;top:2px;right:2px;left:auto;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 3px 8px rgba(0,0,0,.15),0 1px 1px rgba(0,0,0,.16);transition:transform .35s var(--spring)}
 html.ios .switch input[type=checkbox]:checked{background:#34C759}
 html.ios .switch input[type=checkbox]:checked::after{transform:translateX(-20px)}
+/* knob side set with physical left/right: some Android WebViews resolve inset-inline-start on a checkbox's ::after to the left even in RTL, which pushed the "on" knob out past the card edge */
+html.ios[dir=ltr] .switch input[type=checkbox]::after{right:auto;left:2px}
 html.ios[dir=ltr] .switch input[type=checkbox]:checked::after{transform:translateX(20px)}
 
 /* ---- inset grouped lists: menus and feature lists, with coloured icon tiles and chevrons ---- */
