@@ -29,6 +29,7 @@ function smGo(goal) {
     tab = "mushaf"; mushafPage = pageOf(at[0], at[1]); render(); window.scrollTo(0, 0); mpStart(at[0], at[1]); return;
   }
   const a = smHefzAction();
+  if (a.choose) return smHefzChoice();
   if (a.k) return startSession(a.k, a.mode);
   if (a.level) return openLevel(a.level);
   tab = "path"; render(); window.scrollTo(0, 0);
@@ -36,7 +37,7 @@ function smGo(goal) {
 function smHefzAction() {
   const due = siyaqs().filter(x => status(x.k) === "due");
   if (due.length) return {k: due[0].k, mode: "review", t: "مرور امروز", d: `${FA(due.length)} بخش برای مرور آماده است`};
-  if (!passed("intro") && !cfg.freePath) return {level: "intro", t: "شروع حفظ", d: "قدم اول: آشنایی کوتاه با تدبر"};
+  if (!passed("intro") && !cfg.freePath) return {choose: true, t: "شروع حفظ", d: "از کجا شروع کنید؟ خودتان انتخاب کنید"};
   const nx = nextToLearn();
   if (nx) { const it = st.items[nx.k]; return {k: nx.k, mode: "learn", t: it ? "ادامه حفظ" : "حفظ بخش تازه", d: `سوره ${nx.s.name} · آیات ${FA(nx.q.s)} تا ${FA(nx.q.e)}`}; }
   return {t: "مسیر حفظ", d: "قدم بعدی را ببینید"};
@@ -61,6 +62,24 @@ function simpleHome(hello, updTop) {
   </div>
   <button class="sm-more" data-smfull>همه امکانات برنامه (تدبر، تمرین، دستیار و…)</button>`;
 }
+// Memorizing for the first time: the person picks the way in, foundations first or straight to the verses (cfg.freePath)
+function smHefzChoice() {
+  lastDraw = () => {}; sheet.navDraw = smHefzChoice;
+  sheet(`<div class="sheet" role="dialog" aria-modal="true" aria-label="شروع حفظ">
+    <header><button class="icon-btn btn-ghost" data-close aria-label="بستن">✕</button><h2>شروع حفظ</h2></header>
+    <div class="body"><p class="sm-q">دوست دارید از کجا شروع کنید؟</p>
+    <div class="sm-list">
+      <button class="sm-row" data-smhefz="direct"><span class="sm-ic" aria-hidden="true">🌱</span><span class="sm-tx"><b>مستقیم حفظ را شروع کنم</b><span>از سوره حمد: اول معنای آیات، بعد شنیدن و حفظ. همه سوره‌ها باز می‌شوند.</span></span></button>
+      <button class="sm-row" data-smhefz="intro"><span class="sm-ic" aria-hidden="true">🎬</span><span class="sm-tx"><b>اول با تدبر آشنا شوم</b><span>چند فیلم کوتاه یا کتاب «مبانی تدبر»، بعد حفظ قدم‌به‌قدم</span></span></button>
+    </div>
+    <p class="small muted">بعداً از تنظیمات (گزینه «مسیر آزاد») قابل تغییر است.</p></div></div>`);
+}
+ACT["data-smhefz"] = v => {
+  document.getElementById("sheet").innerHTML = "";
+  if (v === "intro") return openLevel("intro");
+  cfg.freePath = true; saveCfg();
+  const nx = nextToLearn(); if (nx) startSession(nx.k, "learn"); else { tab = "path"; render(); }
+};
 // Me page and settings: the switch between the two modes
 const simpleCard = () => cfg.simple ? `<section class="card sm-note"><b>حالت ساده روشن است</b><p class="small">فقط خواندن، گوش دادن و حفظ دیده می‌شود. تدبر، تمرین، آزمون و دستیار هوشمند با «همه امکانات» باز می‌شوند.</p><div class="row"><button class="btn-main" data-smfull>همه امکانات</button></div></section>` : "";
 const simpleSetting = () => `<section class="card"><h3>نوع نمایش</h3>
@@ -114,6 +133,7 @@ function simpleIntro(i = 0) {
   .sm-row{display:flex;align-items:center;gap:14px;width:100%;text-align:start;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:16px;min-height:76px}
   .sm-more{background:transparent;color:var(--lapis);font-weight:700;margin-top:6px;text-decoration:underline;text-underline-offset:4px}
   .sm-note{border:2px solid var(--lapis)}
+  .sm-q{font-size:19px;font-weight:700;margin:4px 0 12px}
   html.simple .tabs button[data-tab="review"]{display:none}
   html.simple .tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
   html.simple main[data-tab="home"] .counters,html.simple main[data-tab="map"] .qtools,html.simple .card.tip{display:none}
