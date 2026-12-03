@@ -15,8 +15,8 @@ android {
         applicationId "ir.tadabbor.hefz"
         minSdk 23
         targetSdk 34
-        versionCode 40
-        versionName "0.18.10"
+        versionCode 41
+        versionName "0.18.11"
     }
 
     signingConfigs {
