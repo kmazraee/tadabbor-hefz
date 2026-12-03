@@ -379,6 +379,13 @@ video{width:100%;border-radius:10px;background:#000}
 .checks li{display:flex;gap:8px;align-items:flex-start}
 .checks i{font-style:normal;flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;font-weight:800}
 .checks li.ok i{background:var(--st-solid);border-color:var(--st-solid);color:#fff}
+.checks button.chk{display:flex;gap:10px;align-items:flex-start;width:100%;text-align:start;background:none;border:0;border-radius:12px;padding:8px 6px;min-height:48px;font-size:inherit;line-height:1.7}
+.checks button.chk:hover,.checks button.chk:active{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.checks .go{flex:none;align-self:center;font-size:13px;font-weight:700;color:var(--lapis);white-space:nowrap}
+.checks li.ok .go{color:var(--muted);font-weight:400}
+.chk-hint{margin:0}
+.flash{animation:flashBg 1.6s ease-out}
+@keyframes flashBg{0%,40%{box-shadow:0 0 0 3px var(--gold)}100%{box-shadow:0 0 0 0 transparent}}
 .okcard{border-color:var(--st-solid)}
 .lockcard{align-items:center;text-align:center}
 .lockicon .ic-lock{width:36px;height:36px;color:var(--muted)}
@@ -3451,13 +3458,15 @@ function passCard(L, pr) {
   const ls = pr.ls, rows = [];
   const lesTxt = !ls.known ? "(فهرست درس‌ها هنوز از سایت دریافت نشده)" : !ls.total ? "(درسی در سایت پیدا نشد)" : `(${FA(ls.courseSeen)} از ${FA(ls.courseLen)} جلسه${ls.course ? " · " + esc(ls.course) : ""})`;
   if (L.id === "intro") {
-    rows.push([ls.known && ls.total > 0 && ls.done, `دیدن یا شنیدن همه جلسه‌های یکی از دوره‌های مبانی ${lesTxt}`]);
-    rows.push([pr.book, "یا خواندن کتاب «آشنایی با دانش تدبر در قرآن کریم»"]);
+    rows.push([ls.known && ls.total > 0 && ls.done, `دیدن یا شنیدن همه جلسه‌های یکی از دوره‌های مبانی ${lesTxt}`, "lessons"]);
+    rows.push([pr.book, "یا خواندن کتاب «آشنایی با دانش تدبر در قرآن کریم»", "book"]);
   } else {
-    if (L.cat) rows.push([ls.known && ls.done, `دیدن همه جلسه‌های یک دوره از درس‌های این ${L.surahs.length ? "سطح" : "بخش"} ${lesTxt}`]);
-    if (L.surahs.length) rows.push([pr.tadOk, `تدبر همه سوره‌های این سطح (${FA(pr.tadN)} از ${FA(L.surahs.length)} سوره)`]);
+    if (L.cat) rows.push([ls.known && ls.done, `دیدن همه جلسه‌های یک دوره از درس‌های این ${L.surahs.length ? "سطح" : "بخش"} ${lesTxt}`, "lessons"]);
+    if (L.surahs.length) rows.push([pr.tadOk, `تدبر همه سوره‌های این سطح (${FA(pr.tadN)} از ${FA(L.surahs.length)} سوره)`, "surahs"]);
   }
-  return `<div class="card"><h3>برای گذر از این قدم</h3><ul class="checks">${rows.map(([ok, t]) => `<li class="${ok ? "ok" : ""}"><i>${ok ? "✓" : ""}</i><span>${t}</span></li>`).join("")}</ul>
+  return `<div class="card"><h3>برای گذر از این قدم</h3>
+    <p class="small muted chk-hint">${pr.ready ? "شرط گذر کامل شده است." : `${L.id === "intro" ? "یکی از این دو کافی است. " : ""}این موارد با پیشرفت شما خودکار تیک می‌خورند؛ روی هر کدام بزنید تا ببینید از کجا شروع کنید.`}</p>
+    <ul class="checks">${rows.map(([ok, t, to]) => `<li class="${ok ? "ok" : ""}"><button class="chk" data-chk="${to}"><i aria-hidden="true">${ok ? "✓" : ""}</i><span style="flex:1">${ok ? `<span class="sr-only">انجام شد: </span>` : ""}${t}</span><span class="go">${ok ? "انجام شد" : "شروع ←"}</span></button></li>`).join("")}</ul>
     ${L.surahs.length && L.id !== "long" ? `<p class="small muted">حفظ سوره‌ها شرط گذر نیست: حفظ و مرور سیاق‌های همین سطح در سطح بعد هم ادامه دارد.</p>` : ""}
     <button class="btn-main" id="pass" ${pr.ready ? "" : "disabled"}>${nx ? `گذراندم؛ ${nx.t} باز شود` : "گذراندم"}</button>
     ${pr.ready ? "" : confirmPrior === L.id
@@ -3504,10 +3513,10 @@ function openLevel(id, state) {
       ${passCard(L, pr)}
       ${L.id === "intro" ? foundBox() : booksCard(booksForLevel(id), "📚 کتاب‌های این " + (L.surahs.length ? "سطح" : "بخش"))}
       ${L.surahs.length ? `<div class="card"><div class="small">تدبر سوره‌ها ${pct(pr.tad)}</div>${miniBar(pr.tad, "var(--lapis)")}<div class="small">حفظ سیاق‌ها ${pct(pr.mem)}</div>${miniBar(pr.mem)}</div>
-      <h3>سوره‌های این سطح</h3><section class="card" style="gap:0;padding-block:4px">${L.surahs.map(sn => { const sp = surahProgress(sn);
+      <h3 id="lv-surahs" style="scroll-margin-top:12px">سوره‌های این سطح</h3><section class="card" style="gap:0;padding-block:4px">${L.surahs.map(sn => { const sp = surahProgress(sn);
         return `<div class="surah-row" style="grid-template-columns:34px 1fr auto"><span class="idx num">${FA(sn)}</span><span style="display:flex;flex-direction:column;gap:4px;min-width:0"><span class="nm"><span>${S[sn].name}${sp.tad >= 1 ? ` <span class="ok small">✓ تدبر</span>` : ""}</span><span class="small muted">تدبر ${pct(sp.tad)} · حفظ ${pct(sp.mem)}</span></span>${strip(S[sn])}</span>
           <span class="row" style="gap:4px;flex-wrap:nowrap"><button class="small" data-surah="${sn}">باز کن</button>${hasMedia(sn) ? `<button class="small" data-sles="${sn}" aria-label="درس‌های سوره ${S[sn].name}">🎬</button>` : ""}</span></div>`; }).join("")}</section>` : ""}
-      ${levelHasLessons(L) ? `<h3>${L.id === "intro" ? "جلسه‌های مبانی تدبر" : "درس‌های سایت"}</h3><p class="small muted">از سایت alisaboohi.com. بعد از دیدن یا شنیدن هر جلسه، تیک «دیده شد» را بزنید تا پیشرفت شما ثبت شود.</p>
+      ${levelHasLessons(L) ? `<h3 id="lv-lessons" style="scroll-margin-top:12px">${L.id === "intro" ? "جلسه‌های مبانی تدبر" : "درس‌های سایت"}</h3><p class="small muted">از سایت alisaboohi.com. بعد از دیدن یا شنیدن هر جلسه، تیک «دیده شد» را بزنید تا پیشرفت شما ثبت شود.</p>
       ${lessonsHtml}` : ""}
     </div></div>`);
   box.querySelectorAll("[data-surah]").forEach(b => b.addEventListener("click", () => openSurah(+b.dataset.surah)));
@@ -3518,6 +3527,14 @@ function openLevel(id, state) {
   box.querySelectorAll("[data-vid]").forEach(b => b.addEventListener("click", () => { openVid = +b.dataset.vid; openLevelKeep(id); }));
   const on = (sel, f) => { const el = box.querySelector(sel); if (el) el.addEventListener("click", f); };
   const advance = () => { const nx = passLevel(id); confirmPrior = ""; openVid = null; nx ? openLevel(nx.id) : openLevelKeep(id); };
+  box.querySelectorAll("[data-chk]").forEach(b => b.addEventListener("click", () => {
+    const to = b.dataset.chk, el = to === "book" ? box.querySelector("#bookread")?.closest(".card") : box.querySelector("#lv-" + to);
+    if (!el) return;
+    if (to === "lessons") { const d = box.querySelector("details[data-course]"); if (d && !box.querySelector("details[data-course][open]")) d.open = true; }
+    el.scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start"});
+    const hl = to === "book" ? el : to === "surahs" ? el.nextElementSibling : box.querySelector("details[data-course][open]");
+    if (hl) { hl.classList.remove("flash"); void hl.offsetWidth; hl.classList.add("flash"); }
+  }));
   on("#pass", advance);
   on("#prior", () => { confirmPrior = id; openLevelKeep(id); });
   on("#prior-no", () => { confirmPrior = ""; openLevelKeep(id); });
